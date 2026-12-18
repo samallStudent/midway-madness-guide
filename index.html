@@ -126,12 +126,11 @@
         </div>
       </div>
 
-      <div id="attr-filter-bar" class="grid grid-cols-5 gap-1 mb-3">
+      <div id="attr-filter-bar" class="grid grid-cols-4 gap-1.5 mb-3">
         <button type="button" data-attr="all" class="attr-pill py-1.5 rounded text-xs font-bold bg-zinc-100 text-zinc-950">全部</button>
         <button type="button" data-attr="str" class="attr-pill py-1.5 rounded text-xs font-medium bg-[#15181e] text-red-400 border border-[#242830]">力量</button>
         <button type="button" data-attr="agi" class="attr-pill py-1.5 rounded text-xs font-medium bg-[#15181e] text-emerald-400 border border-[#242830]">敏捷</button>
         <button type="button" data-attr="int" class="attr-pill py-1.5 rounded text-xs font-medium bg-[#15181e] text-sky-400 border border-[#242830]">智力</button>
-        <button type="button" data-attr="free" class="attr-pill py-1.5 rounded text-xs font-medium bg-[#15181e] text-zinc-300 border border-[#242830]">免费</button>
       </div>
 
       <div id="hero-list-container" class="grid grid-cols-2 gap-2.5"></div>
@@ -156,25 +155,31 @@
         </button>
       </header>
 
-      <!-- Visual Hand Dock -->
+      <!-- Visual Hand Dock (Full-Pool Progressive Picker) -->
       <section class="bg-[#121419] border-b border-[#22262f] px-2.5 py-2">
-        <div class="flex items-center justify-between mb-1.5">
-          <button id="btn-toggle-matcher" type="button" class="flex items-center gap-1.5 text-left flex-1">
-            <span class="text-[11px] font-bold text-zinc-300 tracking-wide">我手头拿到了（点图标自动配装）</span>
+        <div class="flex items-center justify-between">
+          <button id="btn-toggle-matcher" type="button" class="flex items-center gap-1.5 text-left flex-1 py-0.5">
+            <span class="text-[11px] font-extrabold text-zinc-200 tracking-wide">我手头拿到了</span>
             <span id="picked-count-badge" class="hidden px-1.5 py-0.2 rounded text-[10px] font-extrabold bg-white text-black">0</span>
-            <svg id="matcher-chevron" class="w-3.5 h-3.5 text-zinc-500 ml-auto transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 15l-6-6-6 6"/></svg>
+            <span id="matcher-hint-label" class="text-[10px] text-zinc-500 ml-1">点选纪念品 / 散件 / 技能</span>
+            <svg id="matcher-chevron" class="w-3.5 h-3.5 text-zinc-400 ml-auto transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 15l-6-6-6 6"/></svg>
           </button>
           <button id="btn-reset-picks" type="button" class="hidden ml-2 px-2 py-0.5 rounded text-[11px] font-semibold bg-[#222630] text-zinc-200 border border-[#343a47]">
-            重置
+            清空
           </button>
         </div>
 
-        <div id="matcher-body" class="space-y-2">
-          <div id="matcher-souvenirs" class="flex items-start gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
-          <div id="matcher-items" class="flex items-start gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+        <!-- Always-visible Selected Chips Strip when >=1 picked -->
+        <div id="picked-active-strip" class="hidden flex items-center gap-1.5 flex-wrap mt-1.5 pt-1.5 border-t border-[#1e222b]"></div>
+
+        <div id="matcher-body" class="mt-2 space-y-2">
+          <!-- 3-Mode Switcher: 全池纪念品 | 全部底材散件 | 已抓核心技能 -->
+          <div id="hand-mode-bar" class="grid grid-cols-3 gap-1"></div>
+          <!-- Icon Grid -->
+          <div id="matcher-grid"></div>
         </div>
 
-        <div id="live-advice-box" class="hidden mt-2 pt-2 border-t border-[#232833]"></div>
+        <div id="live-advice-box" class="hidden mt-2 pt-2 border-t border-[#232833] space-y-1.5"></div>
       </section>
 
       <main id="hero-tab-viewport" class="px-2.5 pt-2.5 pb-4 flex-1"></main>
@@ -819,6 +824,8 @@
       augSubView: "top",       // 'top' | 'skills' | 'sockets' | 'souvenirs'
       souvCatFilter: "all",    // 'all' | '专属' | '进攻' | '施法' | '生存' | '功能'
       matcherOpen: true,
+      handMode: "souv",        // 'souv' | 'mat' | 'skill'
+      handExpandAll: false,    // Progressive disclosure: top 12 first, 1-tap expand all 33+!
       pickedByHero: {},
       expandedIds: new Set()
     };
@@ -911,7 +918,6 @@
       });
 
       const filtered = HEROES_DATA.filter(h => {
-        if (state.attrFilter === "free" && !h.free) return false;
         if (["str", "agi", "int"].includes(state.attrFilter) && h.attr !== state.attrFilter) return false;
         if (!q) return true;
         const ex = HERO_EXTRAS[h.id] || {};
@@ -934,7 +940,7 @@
               <img src="${esc(iconOf("h_" + h.id))}" alt="${esc(h.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" />
               <div class="absolute inset-0 bg-gradient-to-t from-[#0d0f13] via-[#0d0f13]/25 to-transparent"></div>
               <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[10px] font-black leading-none ${h.tier === "S+" ? "bg-[#ff2e63] text-white" : "bg-zinc-900/85 text-zinc-200 border border-zinc-700"}">${esc(h.tier)}</span>
-              ${h.free ? `<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded text-[9px] font-bold leading-none bg-black/75 text-zinc-300 border border-white/15">免费</span>` : ""}
+              
               <div class="absolute bottom-1.5 left-2 right-2 flex items-center justify-between">
                 <div class="flex items-center gap-1.5 min-w-0">
                   <span class="w-2 h-2 rounded-full ${attrDot} shrink-0"></span>
@@ -960,6 +966,8 @@
       state.activeHeroId = heroId;
       state.view = "hero";
       state.souvCatFilter = "all";
+      state.handMode = "souv";
+      state.handExpandAll = false;
       state.expandedIds.clear();
 
       document.getElementById("view-picker").classList.add("hidden");
@@ -984,6 +992,59 @@
       try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
       window.scrollTo(0, 0);
       renderPicker();
+    }
+
+    
+    // All 28 Craftable Shop Materials & Mid-Antiques (sorted per hero relevance dynamically)
+    const ALL_SHOP_MATERIALS = [
+      "散华", "夜叉", "慧光", "先锋盾", "吸血鬼獠牙", "臂甲",
+      "动力鞋", "相位鞋", "速度之靴", "加速护符", "仙灵饰品", "基恩镜片",
+      "魔力箭袋", "暮狼毛皮", "疯狂面具", "灵匣", "水晶剑", "黯灭",
+      "魔龙枪", "振奋宝石", "闪避护符", "神秘法杖", "极限法球", "以太透镜",
+      "掠夺者之斧", "圣化护服", "辉耀", "达贡之神力", "雷神之锤", "猎鹰战刃"
+    ];
+
+    // Universal Synergy Guidance for Shared Pool Souvenirs across all heroes
+    const POOL_SOUV_GUIDE = {
+      "虚无之矛": { next: ["骑士剑", "巨人之戒", "秘术师铠甲"], cue: "【虚无之矛】无蓝条改耗血施法+3%力量转回血！死堆力量与吸血（骑士剑/极），邪异·扣蓝词条直接白嫖！", boostCat: "生存" },
+      "阿格隆的幸运胫骨": { next: ["法术棱镜", "玲珑心", "永恒遗物"], cue: "【幸运胫骨】最高40%施法刷新！走高频技能/大招流，配法术棱镜连续连刷技能！", boostCat: "施法" },
+      "无翼太刀": { next: ["守卫之眼", "代达罗斯之殇", "精灵外衣"], cue: "【无翼太刀】普攻无限叠4%/秒物理流血！拉满攻速与破甲暴击，专融7.42a高魔抗首领！", boostCat: "进攻" },
+      "夜银战刃": { next: ["弩炮", "雷神之锤", "代达罗斯之殇"], cue: "【夜银战刃】普攻弹射飞刃清群怪，装备全力补单体破甲与暴击即可兼顾清波与杀王！", boostCat: "进攻" },
+      "加特林核心": { next: ["弩炮", "复仇者之斧", "代达罗斯之殇"], cue: "【加特林核心】叠满白送+200攻速！省掉攻速装格子直接堆高额攻击力、破甲与暴击！", boostCat: "进攻" },
+      "全知者头环": { next: ["骑士剑", "秘术师铠甲", "圣化护服"], cue: "【全知者头环】一切治疗与额外回血炸75%范围魔伤！走高回血/团盾奶坦路线！", boostCat: "施法" },
+      "统帅的弯刀": { next: ["骑士剑", "极", "恶牛角"], cue: "【统帅的弯刀】力量加成150%巨型矩形分裂，堆力量与吸血（极/恶牛角/骑士剑）一刀清屏！", boostCat: "进攻" },
+      "基恩信标": { next: ["法术棱镜", "原力鞋", "永恒遗物"], cue: "【基恩信标】每3次施法掉2~4座智力导弹塔！走短CD高频小技能+高智力路线！", boostCat: "施法" },
+      "大魔导师之杖": { next: ["法术棱镜", "永恒遗物", "三叉戟"], cue: "【大魔导师之杖】团队施法叠好奇心（加攻击/状态持续/范围），杀队长叠永久层数！", boostCat: "施法" },
+      "霜灼颅骨": { next: ["弩炮", "雷神之锤", "法术棱镜"], cue: "【霜灼颅骨】任意魔法/纯粹伤害挂4秒冰封！配弩炮(附65魔伤)或电锤实现平A无限冰控！", boostCat: "施法" },
+      "瑞格沃的背甲": { next: ["秘术师铠甲", "恶牛角", "朱红长袍"], cue: "【瑞格沃背甲】侧背减伤+挨打自动刺针扫射，走冲脸抗怪反伤前排路线！", boostCat: "生存" },
+      "亚巴顿之纱": { next: ["秘术师铠甲", "极", "巨人之戒"], cue: "【亚巴顿之纱】20%最大生命转护盾+强驱散炸伤，堆高最大生命值收益翻倍！", boostCat: "生存" },
+      "凤凰余烬": { next: ["极", "法术棱镜", "代达罗斯之殇"], cue: "【凤凰余烬】自带每关1次变蛋满血复活刷新技能！生存容错已稳，装备大胆补极限输出！", boostCat: "生存" },
+      "店主的青睐": { next: ["秘术师铠甲", "三叉戟", "极"], cue: "【店主的青睐】每关免费刷商店！经济与找配件极顺，直奔6~7槽高价终局古董！", boostCat: "经济" },
+      "拉泽尔的迈达斯药剂": { next: ["极", "三叉戟", "朱红长袍"], cue: "【迈达斯药剂】杀怪爆金币袋！优先憋高卷轴高槽位终局大古董并留足买命钱！", boostCat: "经济" },
+      "克拉斯祖瑞姆斗篷": { next: ["法术棱镜", "永恒遗物", "弩炮"], cue: "【克拉斯斗篷】挨打概率触发1.5秒无敌+1000移速逃生，脆皮后排防突脸神件！", boostCat: "生存" },
+      "尤涅若的武士刀": { next: ["极", "精灵外衣", "艾莫克之鞋"], cue: "【尤涅若武士刀】敏捷加成暴击倍率+2秒必暴迅风斩！死堆敏捷属性（极/精灵外衣/艾莫克切敏）！", boostCat: "进攻" },
+      "恶兽颚骨": { next: ["骑士剑", "巨人之戒", "极"], cue: "【恶兽颚骨】自带18%吸血+杀怪永久叠血上限，前中期冲前排抢怪滚雪球！", boostCat: "生存" }
+    };
+
+    // Compute which Antiques can be directly crafted from currently picked shop materials!
+    function findCraftableAntiques(hero, picked) {
+      const heroRouteAntiques = new Set();
+      hero.routes.forEach(r => r.chain.forEach(x => { if (ANTIQUES_DB[x]) heroRouteAntiques.add(x); }));
+      const matches = [];
+      for (const [antName, ant] of Object.entries(ANTIQUES_DB)) {
+        if (ant.tier === "过渡") continue;
+        let hit = 0;
+        ant.comps.forEach(c => {
+          if (picked.has(c)) hit++;
+          else if (ANTIQUES_DB[c] && ANTIQUES_DB[c].comps.some(sub => picked.has(sub))) hit += 0.5;
+        });
+        if (hit > 0) {
+          const isCore = heroRouteAntiques.has(antName) ? 1 : 0;
+          matches.push({ antName, ant, hit, ratio: hit / ant.comps.length, isCore });
+        }
+      }
+      matches.sort((a, b) => b.isCore - a.isCore || b.hit - a.hit || b.ratio - a.ratio || (b.ant.slots - a.ant.slots));
+      return matches.slice(0, 4);
     }
 
     function renderHeroCockpit() {
@@ -1013,53 +1074,180 @@
       matcherBody.classList.toggle("hidden", !state.matcherOpen);
       chevron.style.transform = state.matcherOpen ? "rotate(0deg)" : "rotate(180deg)";
 
-      document.getElementById("matcher-souvenirs").innerHTML = hero.pickerSouvenirs.map(s => {
-        const act = picked.has(s.id);
-        return `
-          <button type="button" data-pick-chip="${esc(s.id)}" class="flex flex-col items-center gap-0.5 shrink-0 focus:outline-none">
-            <span class="slot-sq-sm block relative ${act ? "tray-picked" : "opacity-85"}">
-              <img src="${esc(iconOf(s.id))}" alt="${esc(s.id)}" class="slot-img" />
-              ${act ? `<span class="absolute top-0 right-0 w-3.5 h-3.5 bg-white text-black text-[9px] font-black flex items-center justify-center leading-none">✓</span>` : ""}
-            </span>
-            <span class="text-[10px] leading-none ${act ? "text-white font-bold" : "text-zinc-400"} max-w-[46px] truncate">${esc(s.short)}</span>
-          </button>
-        `;
-      }).join("");
+      const ex = HERO_EXTRAS[hero.id] || { fullSouvenirs: [], skillGroups: [] };
+      const allPoolSouvs = ex.fullSouvenirs || [];
 
-      document.getElementById("matcher-items").innerHTML = hero.pickerItems.map(it => {
-        const act = picked.has(it.id);
-        return `
-          <button type="button" data-pick-chip="${esc(it.id)}" class="flex flex-col items-center gap-0.5 shrink-0 focus:outline-none">
-            <span class="slot-item-sm block relative ${act ? "tray-picked" : "opacity-85"}">
-              <img src="${esc(iconOf(it.id))}" alt="${esc(it.id)}" class="slot-img" />
-              ${act ? `<span class="absolute top-0 right-0 w-3.5 h-3.5 bg-white text-black text-[9px] font-black flex items-center justify-center leading-none">✓</span>` : ""}
-            </span>
-            <span class="text-[10px] leading-none ${act ? "text-white font-bold" : "text-zinc-400"} max-w-[48px] truncate">${esc(it.short)}</span>
-          </button>
-        `;
-      }).join("");
+      // Selected chips strip (always visible even if tray collapsed!)
+      const activeStrip = document.getElementById("picked-active-strip");
+      if (picked.size === 0) {
+        activeStrip.classList.add("hidden");
+      } else {
+        activeStrip.classList.remove("hidden");
+        activeStrip.innerHTML = Array.from(picked).map(pid => {
+          const svObj = allPoolSouvs.find(x => x.name === pid);
+          const ic = svObj ? iconOf(svObj.iconKey) : iconOf(pid);
+          return `
+            <button type="button" data-pick-chip="${esc(pid)}" class="inline-flex items-center gap-1 pl-1 pr-1.5 py-0.5 rounded bg-[#1f2430] border border-zinc-500 text-[10px] font-bold text-white active:scale-95">
+              <img src="${esc(ic)}" alt="" class="w-4 h-4 rounded-xs object-cover" />
+              <span class="max-w-[64px] truncate">${esc(pid)}</span>
+              <span class="text-zinc-400 ml-0.5">×</span>
+            </button>
+          `;
+        }).join("");
+      }
 
+      // 3-Mode Bar inside Hand Picker
+      const heroMatSet = new Set(hero.pickerItems.map(x => x.id));
+      const orderedMats = [
+        ...hero.pickerItems.map(x => x.id),
+        ...ALL_SHOP_MATERIALS.filter(m => !heroMatSet.has(m))
+      ];
+      const heroSkills = (ex.skillGroups || []).map(g => g.name);
+
+      document.getElementById("hand-mode-bar").innerHTML = [
+        { id: "souv", label: `纪念品 (${allPoolSouvs.length})` },
+        { id: "mat", label: `散件/过渡 (${orderedMats.length})` },
+        { id: "skill", label: `已胡技能 (${heroSkills.length})` }
+      ].map(m => `
+        <button type="button" data-hand-mode="${m.id}" class="py-1 rounded text-[11px] font-bold ${state.handMode === m.id ? "bg-zinc-200 text-zinc-950" : "bg-[#171b23] text-zinc-400 border border-[#262b36]"}">
+          ${esc(m.label)}
+        </button>
+      `).join("");
+
+      const gridEl = document.getElementById("matcher-grid");
+      if (state.handMode === "souv") {
+        const visibleSouvs = state.handExpandAll ? allPoolSouvs : allPoolSouvs.slice(0, 12);
+        const hiddenCount = Math.max(0, allPoolSouvs.length - 12);
+        gridEl.innerHTML = `
+          <div class="grid grid-cols-6 gap-1.5 pt-0.5">
+            ${visibleSouvs.map(sv => {
+              const act = picked.has(sv.name);
+              const borderCls = sv.exclusive ? "border-[#ff2e63]" : (sv.recommended ? "border-amber-600/80" : "border-[#2c313d]");
+              return `
+                <button type="button" data-pick-chip="${esc(sv.name)}" class="flex flex-col items-center gap-0.5 focus:outline-none">
+                  <span class="slot-sq-sm block relative ${borderCls} ${act ? "tray-picked" : "opacity-90"}">
+                    <img src="${esc(iconOf(sv.iconKey))}" alt="${esc(sv.name)}" class="slot-img" />
+                    ${sv.exclusive ? `<span class="absolute bottom-0 left-0 px-0.5 text-[7px] font-black bg-[#ff1e56] text-white leading-tight">专</span>` : ""}
+                    ${act ? `<span class="absolute top-0 right-0 w-3.5 h-3.5 bg-white text-black text-[9px] font-black flex items-center justify-center leading-none">✓</span>` : ""}
+                  </span>
+                  <span class="text-[9px] leading-tight ${act ? "text-white font-bold" : "text-zinc-400"} w-full text-center truncate">${esc(sv.name.slice(0, 4))}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+          ${hiddenCount > 0 ? `
+            <button type="button" data-toggle-hand-all="1" class="mt-1.5 w-full py-1 rounded bg-[#171a22] border border-[#262b36] text-[10px] font-bold text-zinc-300">
+              ${state.handExpandAll ? "收起常用 12 件纪念品 ▴" : `展开本英雄池内其余 ${hiddenCount} 件通用纪念品 ▾`}
+            </button>
+          ` : ""}
+        `;
+      } else if (state.handMode === "mat") {
+        const visibleMats = state.handExpandAll ? orderedMats : orderedMats.slice(0, 12);
+        const hiddenMatCount = Math.max(0, orderedMats.length - 12);
+        gridEl.innerHTML = `
+          <div class="grid grid-cols-6 gap-1.5 pt-0.5">
+            ${visibleMats.map(mName => {
+              const act = picked.has(mName);
+              const isCoreMat = heroMatSet.has(mName);
+              return `
+                <button type="button" data-pick-chip="${esc(mName)}" class="flex flex-col items-center gap-0.5 focus:outline-none">
+                  <span class="slot-item-sm block relative ${isCoreMat ? "border-amber-600/70" : ""} ${act ? "tray-picked" : "opacity-90"}">
+                    <img src="${esc(iconOf(mName))}" alt="${esc(mName)}" class="slot-img" />
+                    ${act ? `<span class="absolute top-0 right-0 w-3.5 h-3.5 bg-white text-black text-[9px] font-black flex items-center justify-center leading-none">✓</span>` : ""}
+                  </span>
+                  <span class="text-[9px] leading-tight ${act ? "text-white font-bold" : "text-zinc-400"} w-full text-center truncate">${esc(mName.slice(0, 4))}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+          ${hiddenMatCount > 0 ? `
+            <button type="button" data-toggle-hand-all="1" class="mt-1.5 w-full py-1 rounded bg-[#171a22] border border-[#262b36] text-[10px] font-bold text-zinc-300">
+              ${state.handExpandAll ? "收起核心 12 件散件 ▴" : `展开全部 ${orderedMats.length} 件古董合成散件 ▾`}
+            </button>
+          ` : ""}
+        `;
+      } else {
+        gridEl.innerHTML = `
+          <div class="flex items-start gap-2.5 overflow-x-auto no-scrollbar pt-0.5">
+            ${(ex.skillGroups || []).map(sg => {
+              const act = picked.has(sg.name);
+              return `
+                <button type="button" data-pick-chip="${esc(sg.name)}" class="flex flex-col items-center gap-0.5 shrink-0 focus:outline-none">
+                  <span class="slot-sq-sm block relative ${act ? "tray-picked" : "opacity-90"}">
+                    <img src="${esc(iconOf(sg.icon))}" alt="${esc(sg.name)}" class="slot-img" />
+                    ${act ? `<span class="absolute top-0 right-0 w-3.5 h-3.5 bg-white text-black text-[9px] font-black flex items-center justify-center leading-none">✓</span>` : ""}
+                  </span>
+                  <span class="text-[10px] leading-tight ${act ? "text-white font-bold" : "text-zinc-400"} max-w-[54px] truncate">${esc(sg.name.slice(0, 4))}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      // Live Smart Advice + Direct Antique Crafting Radar!
       const adviceBox = document.getElementById("live-advice-box");
       if (picked.size === 0) {
         adviceBox.classList.add("hidden");
       } else {
-        const souvIdSet = new Set(hero.pickerSouvenirs.map(x => x.id));
+        const allSouvNameSet = new Set(allPoolSouvs.map(x => x.name));
         let best = null, bestScore = 0;
         hero.decisionRules.forEach(r => {
-          const sc = countMatches(r.when, picked, souvIdSet);
+          const sc = countMatches(r.when, picked, allSouvNameSet);
           if (sc > bestScore) { bestScore = sc; best = r; }
         });
-        if (best) {
-          adviceBox.innerHTML = `
-            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-              <span class="text-[11px] font-extrabold text-white shrink-0">直奔 👉</span>
-              ${best.nextIcons.map(ic => ANTIQUES_DB[ic] ? renderItemIcon(ic, "sm", true) : renderSqIcon(ic, ic.startsWith("aug_") ? "额外充能" : ic, "", "sm")).join(`<span class="text-zinc-600 text-xs">→</span>`)}
-            </div>
-            <div class="text-[11px] text-zinc-200 font-medium mt-1">${esc(best.cue)}</div>
-          `;
-        } else {
-          adviceBox.innerHTML = `<div class="text-[11px] text-zinc-300 font-medium">已按所选图标置顶匹配路线与强化</div>`;
+
+        // Check universal pool souvenir guide if no hero exclusive rule matched
+        if (!best) {
+          for (const pid of picked) {
+            if (POOL_SOUV_GUIDE[pid]) {
+              best = { nextIcons: POOL_SOUV_GUIDE[pid].next, cue: POOL_SOUV_GUIDE[pid].cue };
+              break;
+            }
+            const svFound = allPoolSouvs.find(x => x.name === pid);
+            if (svFound) {
+              const fallbackIcons = svFound.cat === "施法" ? ["法术棱镜", "永恒遗物"] : (svFound.cat === "生存" ? ["秘术师铠甲", "恶牛角"] : ["艾莫克之鞋", "极"]);
+              best = { nextIcons: fallbackIcons, cue: `已拿【${svFound.name}】(${svFound.cat})：${svFound.desc.slice(0, 42)}…` };
+            }
+          }
         }
+
+        // Check skill-direction pick
+        if (!best) {
+          for (const pid of picked) {
+            const matchedRoute = hero.routes.find(rt => (rt.skillSockets || []).some(sk => sk.icon === pid));
+            if (matchedRoute) {
+              best = { nextIcons: matchedRoute.chain.slice(0, 3), cue: `围绕【${pid}】高阶词条：优先走「${matchedRoute.name}」并塞入多槽古董增幅！` };
+              break;
+            }
+          }
+        }
+
+        const craftables = findCraftableAntiques(hero, picked);
+        let htmlParts = [];
+
+        if (best) {
+          htmlParts.push(`
+            <div>
+              <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                <span class="text-[11px] font-extrabold text-white shrink-0">直奔 👉</span>
+                ${best.nextIcons.map(ic => ANTIQUES_DB[ic] ? renderItemIcon(ic, "sm", true) : renderSqIcon(ic, ic.startsWith("aug_") ? "额外充能" : ic, "", "sm")).join(`<span class="text-zinc-600 text-xs">→</span>`)}
+              </div>
+              <div class="text-[11px] text-zinc-200 font-medium mt-1 leading-snug">${esc(best.cue)}</div>
+            </div>
+          `);
+        }
+
+        if (craftables.length > 0) {
+          htmlParts.push(`
+            <div class="${htmlParts.length ? "pt-1.5 border-t border-[#1f242e]" : ""} flex items-center gap-2 overflow-x-auto no-scrollbar">
+              <span class="text-[10px] font-bold text-amber-300 shrink-0">散件可合古董：</span>
+              ${craftables.map(c => renderItemIcon(c.antName, "sm", true)).join("")}
+            </div>
+          `);
+        }
+
+        adviceBox.innerHTML = htmlParts.join("") || `<div class="text-[11px] text-zinc-300 font-medium">已按所选图标置顶契合路线</div>`;
         adviceBox.classList.remove("hidden");
       }
 
@@ -1098,13 +1286,25 @@
 
       // ==================== TAB 1: ROUTES (WITH GRANULAR SKILL SUB-AUGS & ITEM SOCKET PLAN) ====================
       if (state.activeTab === "routes") {
-        const sorted = hero.routes.map((r, idx) => ({
-          r, idx, score: countMatches(r.matchTags, picked, new Set(hero.pickerSouvenirs.map(x => x.id))), matchCount: countMatches(r.matchTags, picked)
-        })).sort((a, b) => b.score - a.score || a.idx - b.idx);
+        const souvSetAll = new Set((ex.fullSouvenirs || []).map(x => x.name));
+        const sorted = hero.routes.map((r, idx) => {
+          let sc = countMatches(r.matchTags, picked, souvSetAll);
+          let mc = countMatches(r.matchTags, picked);
+          // Also match if user picked a skill in r.skillSockets or a component of r.recipes!
+          (r.skillSockets || []).forEach(sk => { if (picked.has(sk.icon)) { sc += 2; mc += 1; } });
+          (r.recipes || []).forEach(antN => {
+            if (ANTIQUES_DB[antN]) {
+              ANTIQUES_DB[antN].comps.forEach(cp => {
+                if (picked.has(cp) && !r.matchTags.includes(cp)) { sc += 1; mc += 1; }
+              });
+            }
+          });
+          return { r, idx, score: sc, matchCount: mc };
+        }).sort((a, b) => b.score - a.score || a.idx - b.idx);
 
         vp.innerHTML = `
           <div class="space-y-2.5">
-            ${sorted.map(({ r, score }) => {
+            ${sorted.map(({ r, score, matchCount }) => {
               const isOpen = state.expandedIds.has(r.id);
               const matched = score > 0;
               return `
@@ -1789,6 +1989,21 @@
         if (antiqueBtn) {
           e.stopPropagation();
           showAntiqueModal(antiqueBtn.dataset.antique);
+          return;
+        }
+
+        const handModeBtn = e.target.closest("[data-hand-mode]");
+        if (handModeBtn) {
+          state.handMode = handModeBtn.dataset.handMode;
+          state.handExpandAll = false;
+          renderHeroCockpit();
+          return;
+        }
+
+        const handAllBtn = e.target.closest("[data-toggle-hand-all]");
+        if (handAllBtn) {
+          state.handExpandAll = !state.handExpandAll;
+          renderHeroCockpit();
           return;
         }
 
