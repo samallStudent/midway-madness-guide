@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>迷乱奇境 · 手机胡牌速查 (7.42a 深度样板)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif;
+      background-color: #07090e;
+      color: #e2e8f0;
+      overscroll-behavior-y: contain;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .safe-bottom {
+      padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+    }
+    .nav-safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    /* Dota 2 Midway of Madness Authentic Rarity Strips */
+    .rarity-gold { border-left: 4px solid #f59e0b; }
+    .rarity-purple { border-left: 4px solid #a855f7; }
+    .rarity-blue { border-left: 4px solid #3b82f6; }
+    .rarity-green { border-left: 4px solid #10b981; }
+    .match-glow {
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.65), 0 8px 24px -6px rgba(245, 158, 11, 0.22);
+      background: linear-gradient(145deg, rgba(30, 27, 18, 0.92), rgba(17, 21, 32, 0.96));
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.4; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-sheet {
+      animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-view {
+      animation: fadeIn 0.18s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#07090e] text-slate-100 selection:bg-amber-500/30">
+
+  <!-- Phone-First Centered Shell -->
+  <div id="app-shell" class="w-full max-w-[480px] mx-auto min-h-screen bg-[#0b0e16] sm:border-x sm:border-slate-800/80 relative flex flex-col">
+
+    <!-- ==================== VIEW 1: HERO PICKER ==================== -->
+    <div id="view-picker" class="flex-1 flex flex-col px-4 pt-5 pb-10">
+      <header class="mb-4">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+            Dota 2 迷乱奇境 · 7.42a 实战版
+          </span>
+          <button id="btn-open-all-antiques" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800/90 text-slate-300 border border-slate-700/70 active:scale-95 transition">
+            <i data-lucide="hammer" class="w-3.5 h-3.5 text-amber-400"></i>
+            古董速查 (31)
+          </button>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight text-white">选你的本局英雄</h1>
+        <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">
+          点入即进入<span class="text-slate-200 font-medium">单英雄无干扰作战舱</span>：看牌下菜、必拿强化、黑科技胡牌与高难抄作业。
+        </p>
+      </header>
+
+      <!-- Search & Attribute Filter -->
+      <div class="mb-3.5 space-y-2.5">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="hero-search-input" type="search" placeholder="搜英雄名 / 纪念品（如：军团、薪火印记、弩炮）" class="w-full pl-9 pr-8 py-2.5 rounded-xl bg-[#131826] border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/60" />
+          <button id="btn-clear-search" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 p-1">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="attr-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" data-attr="all" class="attr-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-amber-500 text-slate-950">全部样板 (5)</button>
+          <button type="button" data-attr="str" class="attr-pill px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap bg-[#131826] text-slate-300 border border-slate-800">力量</button>
+          <button type="button" data-attr="agi" class="attr-pill px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap bg-[#131826] text-slate-300 border border-slate-800">敏捷</button>
+          <button type="button" data-attr="int" class="attr-pill px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap bg-[#131826] text-slate-300 border border-slate-800">智力</button>
+          <button type="button" data-attr="free" class="attr-pill px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap bg-[#131826] text-slate-300 border border-slate-800">0齿轮免费</button>
+        </div>
+      </div>
+
+      <!-- Hero Cards List -->
+      <div id="hero-list-container" class="space-y-2.5 flex-1"></div>
+
+      <!-- Data Grounding Footer -->
+      <footer class="mt-6 pt-4 border-t border-slate-800/70 text-[11px] text-slate-500 leading-relaxed">
+        数据同步自 <span class="text-slate-400">midwaymadness.org</span> 7.42a 图鉴与 2,719 场验证通关胜局（含难 6+ 疯魔 641 场）。当前为 5 位 S+/S 主力英雄深度样板，确认交互后可扩展至全 31 位英雄。
+      </footer>
+    </div>
+
+    <!-- ==================== VIEW 2: IMMERSIVE SINGLE HERO ==================== -->
+    <div id="view-hero" class="hidden flex-1 flex-col safe-bottom">
+      <!-- Compact Sticky Top Bar -->
+      <header class="sticky top-0 z-30 bg-[#0b0e16]/95 backdrop-blur-md border-b border-slate-800/80 px-3 py-2.5 flex items-center justify-between gap-2">
+        <button id="btn-back-picker" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#151b2b] border border-slate-800 text-xs font-medium text-slate-200 active:scale-95 transition shrink-0">
+          <i data-lucide="chevron-left" class="w-4 h-4 text-slate-400"></i>
+          换英雄
+        </button>
+
+        <div id="hero-header-center" class="flex items-center gap-2 min-w-0 flex-1 justify-center"></div>
+
+        <button id="btn-open-tips" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#151b2b] border border-slate-800 text-xs font-medium text-amber-300 active:scale-95 transition shrink-0">
+          <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+          锦囊
+        </button>
+      </header>
+
+      <!-- Lightweight In-Match Card Matcher ("我拿到了什么？") -->
+      <section class="bg-[#101420] border-b border-slate-800/90 px-3.5 py-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <button id="btn-toggle-matcher" type="button" class="flex items-center gap-1.5 text-left flex-1 py-0.5">
+            <span class="w-5 h-5 rounded-md bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            </span>
+            <span class="text-xs font-semibold text-slate-100">局内凑牌指路：点选你手头已有的牌</span>
+            <span id="picked-count-badge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-500 text-slate-950">0</span>
+            <i id="matcher-chevron" data-lucide="chevron-up" class="w-4 h-4 text-slate-400 ml-auto transition-transform"></i>
+          </button>
+          <button id="btn-reset-picks" type="button" class="hidden text-[11px] font-medium text-amber-400 px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/25 active:scale-95">
+            清空
+          </button>
+        </div>
+
+        <!-- Collapsible Chip Picker -->
+        <div id="matcher-body" class="mt-2.5 space-y-2">
+          <div>
+            <div class="text-[10px] font-medium text-slate-400 mb-1">纪念品（点选已拿）</div>
+            <div id="matcher-souvenirs" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div>
+            <div class="text-[10px] font-medium text-slate-400 mb-1">关键散件 / 强化方向（点选已拿）</div>
+            <div id="matcher-items" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Live Dynamic Decision Banner ("看牌下菜结论") -->
+        <div id="live-advice-box" class="hidden mt-2.5 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/35 text-xs leading-relaxed"></div>
+      </section>
+
+      <!-- Tab Content Viewport -->
+      <main id="hero-tab-viewport" class="px-3.5 pt-3.5 pb-4 flex-1"></main>
+
+      <!-- Fixed Bottom Thumb Navigation Bar -->
+      <nav id="hero-bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-[#0d111b]/95 backdrop-blur-md border-t border-slate-800/90 nav-safe-bottom">
+        <div class="grid grid-cols-4 h-14">
+          <button type="button" data-tab="routes" class="hero-tab-btn flex flex-col items-center justify-center gap-0.5 text-amber-400">
+            <i data-lucide="git-branch" class="w-4 h-4"></i>
+            <span class="text-[11px] font-semibold">流派路线</span>
+          </button>
+          <button type="button" data-tab="augments" class="hero-tab-btn flex flex-col items-center justify-center gap-0.5 text-slate-400">
+            <i data-lucide="zap" class="w-4 h-4"></i>
+            <span class="text-[11px] font-medium">必拿强化</span>
+          </button>
+          <button type="button" data-tab="combos" class="hero-tab-btn flex flex-col items-center justify-center gap-0.5 text-slate-400">
+            <i data-lucide="flame" class="w-4 h-4"></i>
+            <span class="text-[11px] font-medium">黑科技</span>
+          </button>
+          <button type="button" data-tab="builds" class="hero-tab-btn flex flex-col items-center justify-center gap-0.5 text-slate-400">
+            <i data-lucide="trophy" class="w-4 h-4"></i>
+            <span class="text-[11px] font-medium">抄作业</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+  </div>
+
+  <!-- ==================== BOTTOM SHEET MODAL (Antiques / Hero Tips / All Antiques) ==================== -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end justify-center">
+    <div id="modal-sheet" class="w-full max-w-[480px] max-h-[84vh] bg-[#121726] border-t border-slate-700/80 rounded-t-2xl flex flex-col animate-sheet">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 shrink-0">
+        <h3 id="modal-title" class="text-sm font-bold text-white truncate pr-2">详情</h3>
+        <button id="btn-close-modal" type="button" class="p-1.5 rounded-lg bg-slate-800/90 text-slate-300 active:scale-95">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modal-content" class="p-4 overflow-y-auto space-y-3 text-xs leading-relaxed"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 1. VERIFIED 7.42a ANTIQUES DATABASE (31 件古董完整配方与效果) ====================
+    const ANTIQUES_DB = {
+      "恶牛角": {
+        tier: "A", cost: "3,925", scroll: "0（免卷轴）",
+        recipe: "散华 (2,000) + 先锋盾 (1,700) + 风灵之纹 (225)",
+        stats: "+20 力量 · +25% 减速抗性 · +350 生命 · +6 生命恢复 · +25 移速",
+        effect: "【奔袭冲撞】以 900 额外移速冲向目标并眩晕 1.5 秒，沿途击退敌人造成 25% 移速魔伤；冲刺期间及结束后 3 秒内拥有减益免疫（免费魔免切入神装）。"
+      },
+      "骑士剑": {
+        tier: "A", cost: "4,850", scroll: "1,000",
+        recipe: "散华 (2,000) + 吸血鬼獠牙 (1,850) + 卷轴 1,000",
+        stats: "+45 攻击力 · +20 力量 · +30% 减速抗性 · +15% 生命恢复增强 · +20% 吸血 · +10% 技能吸血",
+        effect: "双吸血 + 15% 生命恢复放大，持续近战站撸与回血灼烧流核心。"
+      },
+      "巨人之戒": {
+        tier: "B", cost: "5,700", scroll: "1,200",
+        recipe: "治疗指环 (700) + 掠夺者之斧 (2,800) + 食人魔之斧 (1,000) + 卷轴 1,200",
+        stats: "+40 力量 · +5 生命恢复",
+        effect: "【巨人之足】体型变大并无视单位碰撞直接踩过怪群，每秒对脚下敌人造成自身力量值 100% 的魔法伤害。"
+      },
+      "极": {
+        tier: "S", cost: "7,800", scroll: "3,000",
+        recipe: "臂甲 (2,000) + 掠夺者之斧 / 神秘法杖 / 鹰歌弓 (2,800) + 卷轴 3,000",
+        stats: "+75 主属性（全才 +40 全属性） · +15 所选属性 · +10 其余两项属性",
+        effect: "【切换属性 & 极致】全 31 英雄通吃 S 级终极属性古董，力量态额外 +175 生命/+3 回血，敏捷态 +6 护甲/+20 攻速，智力态 +10% 魔法/+3 回蓝。"
+      },
+      "秘术师铠甲": {
+        tier: "A", cost: "8,250", scroll: "1,500",
+        recipe: "圣化护服 + 洞察烟斗 + 玄冥盾牌 + 卷轴 1,500",
+        stats: "+250 生命 · +5 全属性 · +5 护甲 · +15 生命恢复 · +30% 魔抗",
+        effect: "【超级护盾】为 1200 范围友军套 8 秒护盾，吸收 425 点纯粹伤害并反弹 25% 所受伤害；自带 +5 护甲/+10% 魔抗光环与 3 层圣化充能。"
+      },
+      "朱红长袍": {
+        tier: "A", cost: "9,425", scroll: "1,000",
+        recipe: "辉耀 + 赤红甲 + 卷轴 1,000",
+        stats: "+300 生命 · +10 生命恢复 · +6 护甲 · +60 攻击力 · +25% 闪避",
+        effect: "【真火】7 秒内 1200 范围友军 100% 格挡 (70 + 2% 最大生命) 伤害并爆发 (200 + 10% 最大生命) 魔伤；被动 650 范围每秒 75 灼烧。"
+      },
+      "艾莫克之鞋": {
+        tier: "B", cost: "5,400", scroll: "2,000",
+        recipe: "动力鞋 (1,400) + 臂甲 (2,000) + 卷轴 2,000",
+        stats: "+70 移速 · +30 攻速 · +12 全属性 · +30 选定属性",
+        effect: "高阶假腿：力量态 +275 生命/+5 回血；敏捷态 +8 护甲/+40 攻速；智力态 +12% 最大魔法/+5 回蓝。"
+      },
+      "法术棱镜": {
+        tier: "A", cost: "5,400", scroll: "600",
+        recipe: "加速护符 (2,000) + 极限法球 (2,800) + 卷轴 600",
+        stats: "+15 全属性 · +20% 冷却缩减 · +8 生命恢复 · +4 魔法恢复",
+        effect: "所有技能和物品冷却缩短 20%，可与玲珑心叠加，高频大招/法核必做。"
+      },
+      "弩炮": {
+        tier: "A", cost: "6,500", scroll: "1,800",
+        recipe: "魔力箭袋 (2,700) + 魔龙枪 (2,000) + 卷轴 1,800",
+        stats: "+15 攻击力 · +15 敏捷 · +10 力量/智力 · +400 攻击距离（仅远程）",
+        effect: "【必然打击】强化下次攻击必中 +250 魔伤（远程再 +350 攻距）；每次普攻自带击退 50 距离 + 65 魔伤。"
+      },
+      "精灵外衣": {
+        tier: "B", cost: "5,500", scroll: "500",
+        recipe: "暮狼毛皮 (1,700) + 振奋宝石 (2,000) + 闪避护符 (1,300) + 卷轴 500",
+        stats: "+6 护甲 · +30 移速 · +30% 闪避 · +60 攻速",
+        effect: "平滑敏捷攻速闪避装，买不起高额卷轴时的最稳中期成品。"
+      },
+      "望远镜": {
+        tier: "A", cost: "5,415", scroll: "0（免卷轴）",
+        recipe: "基恩镜片 (515) + 以太透镜 (2,100) + 极限法球 (2,800)",
+        stats: "+20 智力 · +15 敏/力 · +325 魔法 · +150 施法距离",
+        effect: "【预知光环】1200 范围内友军 +150 施法距离，远程友军额外 +150 攻击距离，0 卷轴团队神装。"
+      },
+      "守卫之眼": {
+        tier: "A", cost: "5,975", scroll: "1,500",
+        recipe: "黯灭 + 铁意头盔 + 卷轴 1,500",
+        stats: "+80 攻击力 · +8 护甲 · +8 生命恢复",
+        effect: "【石化凝视】石化前方锥形敌人 4 秒，使其额外承受 25% 物理伤害；普攻减 8 甲，杀怪叠最高 +35 攻击力（打高魔抗首领核心破甲装）。"
+      },
+      "复仇者之斧": {
+        tier: "A", cost: "6,250", scroll: "250",
+        recipe: "疯狂面具 + 恶魔刀锋 + 夜叉 + 卷轴 250",
+        stats: "+60 攻击力 · +30 攻速 · +20 敏捷 · +9% 移速 · +22% 物理吸血",
+        effect: "【狂暴 & 复仇】主动开启 6 秒 +100 攻速并沉默自身，恰好处发被动「沉默时 +30 攻击力」（被眩晕时 +20 护甲），卷轴仅 250 金。"
+      },
+      "三叉戟": {
+        tier: "B", cost: "7,000", scroll: "1,000",
+        recipe: "慧光 + 散华 + 夜叉 + 卷轴 1,000（或任意双刀 + 第三把 + 卷轴 1,000）",
+        stats: "+30 全属性 · +30 攻击/攻速 · +30% 状态抗性 · +30% 回血/回蓝增强 · +15% 技能增强 · +15% 移速",
+        effect: "全能六边形战士终极古董，双修核与高难防控首选。"
+      },
+      "深渊便鞋": {
+        tier: "B", cost: "5,700", scroll: "1,150",
+        recipe: "相位鞋 + 疯狂面具 + 闪避护符 + 卷轴 1,150",
+        stats: "+65 移速 · +50 攻击(近)/+25(远) · +6 护甲 · +25% 吸血 · +20% 闪避",
+        effect: "【水行冲锋】主动 4 秒相位移动 +110 攻速与移速爆发。"
+      },
+      "永恒遗物": {
+        tier: "A", cost: "4,650", scroll: "1,000",
+        recipe: "仙灵饰品 (850) + 神秘法杖 (2,800) + 卷轴 1,000",
+        stats: "+225 生命 · +35 智力 · +15% 技能增强 · +15% 负面状态持续时间 · +5% 魔耗降低",
+        effect: "性价比最高的法系爆发核心古董，4,650 金直拿 15% 法强。"
+      },
+      "魔鬼意志": {
+        tier: "B", cost: "8,500", scroll: "1,100",
+        recipe: "达贡之神力（5 级）(7,400) + 专用卷轴 1,100",
+        stats: "+11 全属性 · +250 生命 · +475 魔法 · +210 施法距离",
+        effect: "【能量爆发 & 亵渎之力】单体 900 基础魔伤；用其补刀击杀队长怪永久升级（每级 +100 伤害与 +30 施法距离，越早出滚雪球越猛）。"
+      },
+      "绝刃": {
+        tier: "B", cost: "4,600", scroll: "0（免卷轴）",
+        recipe: "灵匣 + 水晶剑",
+        stats: "+6 全属性 · +5.5 回血 · +2.25 回蓝 · +32 攻击力",
+        effect: "【法术强化】单体指向伤害技能额外附带 (150 + 60% 攻击力) 魔伤，且攻击力部分有 30% 概率打出 200% 暴击。"
+      },
+      "浩劫巨锤": {
+        tier: "A", cost: "5,300", scroll: "0（免卷轴）",
+        recipe: "掠夺者之斧 + 裂隙之石 + 秘银锤",
+        stats: "+35 攻击力 · +35 力量 · +60 范围加成",
+        effect: "【浩劫】把周围 400 范围敌人拉近并减速 55% 持续 3 秒，造成 (195 + 1.65×力量) 魔伤，自带珍贵的 +60 AOE 范围加成。"
+      },
+      "原力鞋": {
+        tier: "A", cost: "4,800", scroll: "0（免卷轴）",
+        recipe: "速度之靴 + 原力法杖 + 以太透镜",
+        stats: "+115 移速 · +30 回血 · +175 生命 · +10 智力 · +200 施法距离",
+        effect: "推人 750 距离，对友军施放附带驱散负面状态，自带以太 +200 施法距离。"
+      },
+      "苍洋魔杖": {
+        tier: "A", cost: "5,400", scroll: "600",
+        recipe: "神秘法杖 + 慧光 + 卷轴 600",
+        stats: "+50 智力 · +10% 技能增强 · +20% 魔法恢复增强",
+        effect: "【苍洋泡沫】让友方进入 3 秒无敌疗伤泡泡，每秒恢复 130 生命（救命与躲秒杀神技）。"
+      },
+      "欺诈师斗篷": {
+        tier: "A", cost: "5,925", scroll: "1,200",
+        recipe: "炎阳纹章 + 微光披风 + 卷轴 1,200",
+        stats: "+10 护甲 · +35 移速 · +25% 魔抗 · +225 生命/魔法",
+        effect: "【闪耀纹章】自身与目标友军同享 550 全伤害护盾、+60 攻速、+25% 移速并在 0.5 秒后隐身，持续施法不断。"
+      },
+      "五锋长剑": {
+        tier: "B", cost: "6,500", scroll: "1,500",
+        recipe: "扫帚柄 + 阔剑 + 圣者遗物 + 卷轴 1,500",
+        stats: "+87 攻击力 · +7 护甲 · +100 近战攻击距离",
+        effect: "下次攻击必暴击 185% 并残废目标（-40% 移速、-60 攻速）。"
+      },
+      "亲王短刀": {
+        tier: "B", cost: "4,975", scroll: "750",
+        recipe: "猎鹰战刃 + 法师克星 + 卷轴 750",
+        stats: "+200 生命 · +18% 魔抗 · +26 攻击力 · +4.3 回蓝",
+        effect: "下次攻击使命中敌人变羊 1.5 秒（分裂/多目标命中可群体变羊！免控首领改为受 200 魔伤）。"
+      },
+      "冥灵书": {
+        tier: "B", cost: "6,450", scroll: "1,250",
+        recipe: "死灵书（3 级） + 专用卷轴 1,250",
+        stats: "+35 力量 · +45 智力",
+        effect: "召唤 2 名恶魔战士与 2 名恶魔射手助战 65 秒，带驱散与移速光环。"
+      },
+      "臂甲": {
+        tier: "过渡", cost: "2,000", scroll: "990",
+        recipe: "护腕×2 / 空灵挂件×2 / 怨灵系带×2 + 卷轴 990",
+        stats: "中阶过渡古董（计入 22 古董成就）",
+        effect: "平滑双小件合成，后续可直转【极 (7,800)】或【艾莫克之鞋 (5,400)】。"
+      },
+      "魔力箭袋": {
+        tier: "过渡", cost: "2,700", scroll: "700",
+        recipe: "阔剑 + 魔力法杖 + 卷轴 700",
+        stats: "中阶可升级古董",
+        effect: "远程物理前期神过渡，配魔龙枪直转【弩炮 (6,500)】。"
+      },
+      "仙灵饰品": {
+        tier: "过渡", cost: "850", scroll: "460",
+        recipe: "毛毛帽 + 智力斗篷 + 卷轴 460",
+        stats: "中阶可升级古董",
+        effect: "法核出门最便宜古董件，配神秘法杖直转【永恒遗物 (4,650)】。"
+      },
+      "基恩镜片": {
+        tier: "过渡", cost: "515", scroll: "200",
+        recipe: "贤者面罩 + 智力斗篷 + 卷轴 200",
+        stats: "中阶可升级古董",
+        effect: "515 金补回蓝与施法距离，后续 0 卷轴合【望远镜 (5,415)】。"
+      },
+      "暮狼毛皮": {
+        tier: "过渡", cost: "1,700", scroll: "0（免卷轴）",
+        recipe: "风灵之纹 + 守护指环 + 闪避护符",
+        stats: "中阶可升级古董",
+        effect: "高性价比闪避护甲过渡，后续合【精灵外衣 (5,500)】。"
+      },
+      "加速护符": {
+        tier: "过渡", cost: "2,000", scroll: "600",
+        recipe: "坚韧球 + 卷轴 600",
+        stats: "中阶可升级古董",
+        effect: "前期减 CD 与回血回蓝，配极限法球直转【法术棱镜 (5,400)】。"
+      }
+    };
+
+    // ==================== 2. 5 DEEP SAMPLE HEROES (100% Grounded in 7.42a Data) ====================
+    const HEROES_DATA = [
+      {
+        id: "legion_commander",
+        name: "军团指挥官",
+        en: "Legion Commander",
+        attr: "str",
+        attrLabel: "力量",
+        free: true,
+        unlockText: "0 齿轮免费",
+        tier: "S+",
+        score: "80.6",
+        winStats: "1,140 胜 · 难6+ 398场 (登场率 41.9% 全榜第1)",
+        role: "前排承伤 · 团队续航",
+        featuredTag: "你的链接英雄 · 免费开荒&疯魔双榜首",
+        oneLiner: "强攻回血 100% 变范围灼烧，1 级大招召无敌步兵刷全队攻击，队友平 A 代触发吸血反击。",
+        playTip: "带【薪火印记】时，务必把强攻套给正站在怪群中心的自己或近战队友！给后排虽然能回血，但怪在 600 范围外吃不到灼烧。",
+        metaUpgrade: "生存 → 强化 → 进攻（先在「生存」投 6 点走到第 4 步拿 +4% 闪避）",
+        bossTip: "顶住怪群前沿，确保队友在强攻距离内。打木偶王科里奥克奇前留 500–800 金买命（盛大终场与安可无神龛）；队友进救人箱立刻转火拆箱。",
+        pickerSouvenirs: [
+          { id: "薪火印记", label: "薪火印记", exclusive: true },
+          { id: "石堂城护手", label: "石堂城护手", exclusive: true },
+          { id: "指挥官号角", label: "指挥官号角", exclusive: true },
+          { id: "青铜军团徽记", label: "青铜军团徽记", exclusive: true },
+          { id: "全知者头环", label: "全知者头环 (主池)", exclusive: false },
+          { id: "海军上将的弯刀", label: "海军上将的弯刀 (弹性)", exclusive: false }
+        ],
+        pickerItems: [
+          { id: "散华", label: "散华" },
+          { id: "先锋盾", label: "先锋盾" },
+          { id: "吸血鬼獠牙", label: "吸血鬼獠牙" },
+          { id: "加速护符", label: "加速护符 / 减CD" },
+          { id: "圣化护服", label: "圣化护服 / 治疗装" }
+        ],
+        decisionRules: [
+          {
+            when: ["薪火印记", "全知者头环", "圣化护服"],
+            title: "优先走【强攻火炉奶坦流】",
+            advice: "堆高生命恢复与治疗强度！散华优先合【骑士剑】(+15%回血增强)，中期补【圣化护服 → 秘术师铠甲】，抓「强攻·生命恢复」与「强攻·半径」，强攻套前排每秒烫穿怪堆。"
+          },
+          {
+            when: ["散华", "先锋盾"],
+            title: "散华分叉口：0 卷轴【恶牛角】最快成型",
+            advice: "手里已有散华+先锋盾，只需补 225 金风灵之纹就能 0 卷轴费直接合成【恶牛角】(3,925金)，拿 3 秒冲刺减益免疫；若不缺切入更缺站撸吸血，散华留给【骑士剑】。"
+          },
+          {
+            when: ["指挥官号角", "加速护符"],
+            title: "直奔【石堂无敌步兵刷攻流】",
+            advice: "1 级直接学大招！加速护符转【法术棱镜】(-20% CD)，强化死抓「角斗士，集结！·冷却时间」与「每次施法永久伤害上限」，无敌步兵杀怪全队共享成长。"
+          },
+          {
+            when: ["石堂城护手", "吸血鬼獠牙", "海军上将的弯刀"],
+            title: "锁定【高频勇气反击站撸流】",
+            advice: "石堂城护手登场率高达 37.4%！优先合【骑士剑】+【艾莫克之鞋】，前期抓满「勇气之霎·吸血 (最高21%)」，贴脸挨打+队友普攻双触发反击永动。"
+          }
+        ],
+        routes: [
+          {
+            id: "lc_r1",
+            name: "路线 A · 石堂反击免控站撸流（最稳主流）",
+            badge: "难6+ 37.4% 首选",
+            matchTags: ["石堂城护手", "散华", "先锋盾", "吸血鬼獠牙", "海军上将的弯刀"],
+            trigger: "开局拿到【石堂城护手】或【青铜军团徽记】，或商店先刷出散华 / 先锋盾。",
+            steps: [
+              { stage: "前期散件", text: "散华 (2,000) + 先锋盾 (1,700) + 风灵之纹 (225)", antiques: [] },
+              { stage: "第一古董", text: "0 卷轴秒合【恶牛角】(3,925金) 拿免控冲撞；站桩压力大则散华转【骑士剑】(4,850金)", antiques: ["恶牛角", "骑士剑"] },
+              { stage: "终局神装", text: "补【艾莫克之鞋】切力量态 + 【极】或【秘术师铠甲】反伤护盾", antiques: ["艾莫克之鞋", "极", "秘术师铠甲"] }
+            ],
+            keyAugs: "勇气之霎·吸血 (12%~21%) → 压倒性优势·每单位/队长护盾值 → 强化增幅器 (+15%~35%)",
+            tactic: "恶牛角冲进怪群拿 3 秒魔免开压倒性优势套盾，贴脸平 A 不断触发双倍勇气之霎吸血。"
+          },
+          {
+            id: "lc_r2",
+            name: "路线 B · 薪火强攻移动火炉流（能奶能烫）",
+            badge: "治疗转AOE核心",
+            matchTags: ["薪火印记", "全知者头环", "圣化护服", "散华"],
+            trigger: "拿到【薪火印记】（尤其再摸到主池【全知者头环】或高回血装备时直接胡牌）。",
+            steps: [
+              { stage: "前期散件", text: "散华 + 吸血鬼獠牙 / 治疗指环 + 坚韧球", antiques: ["加速护符"] },
+              { stage: "核心古董", text: "【骑士剑】放大 15% 生命恢复，接【法术棱镜】压低强攻真空期", antiques: ["骑士剑", "法术棱镜"] },
+              { stage: "终局神装", text: "【秘术师铠甲】(+15回血+团盾) 或【巨人之戒】踩怪 + 【朱红长袍】双灼烧", antiques: ["秘术师铠甲", "巨人之戒", "朱红长袍"] }
+            ],
+            keyAugs: "强攻·生命恢复 (12/18/24/30) → 强攻·持续时间 (1~2秒) → 强攻·半径 (50~125)",
+            tactic: "薪火印记按受益者「总生命恢复 100%」每秒烫 600 范围，把高回血强攻挂给冲最前面的自己或队友。"
+          },
+          {
+            id: "lc_r3",
+            name: "路线 C · 号角无敌步兵刷攻流（成长上限王）",
+            badge: "31.3% 热门大招流",
+            matchTags: ["指挥官号角", "加速护符"],
+            trigger: "开局第一件纪念品拿到【指挥官号角】（1 级直接解锁大招并召 3 名无敌士兵）。",
+            steps: [
+              { stage: "前期过渡", text: "先做【加速护符】(2,000金) 压大招 CD，每波怪卡冷却开角斗场", antiques: ["加速护符"] },
+              { stage: "核心古董", text: "升级【法术棱镜】(-20% CD) + 【艾莫克之鞋】补攻速移速", antiques: ["法术棱镜", "艾莫克之鞋"] },
+              { stage: "终局神装", text: "补玲珑心 / 瑞斯图尔的奉献 + 【极】或【三叉戟】把高额永久攻击力变现", antiques: ["极", "三叉戟"] }
+            ],
+            keyAugs: "角斗士，集结！·冷却与魔耗 → 角斗士，集结！·永久伤害上限 → 指挥官号角·步兵数量",
+            tactic: "步兵无敌且继承「3倍单次上限 + 全部已叠永久攻击」，步兵抢到人头场内所有队友都能拿击杀奖励！"
+          }
+        ],
+        augments: [
+          { name: "石堂城护手", cat: "souvenir", rarity: "gold", stage: "开局必抓", values: "普攻 25% 额外触发勇气之霎；队友平 A 有 12.5% 概率让你触发反击", matchTags: ["石堂城护手"], why: "37.4% 登场率第一纪念品，不耗原计数，配高攻速队友（巨魔/火枪/飞机）等于白送无限吸血反击。" },
+          { name: "指挥官号角", cat: "souvenir", rarity: "gold", stage: "开局必抓", values: "1级学大招 & 上限+1；召 3 名无敌石堂士兵，击杀全队共享奖励", matchTags: ["指挥官号角"], why: "越早拿叠永久攻击越夸张，士兵基础攻击直接挂钩 3 倍单次上限 + 累计永久攻击。" },
+          { name: "薪火印记", cat: "souvenir", rarity: "purple", stage: "流派核心", values: "强攻每秒对受益者 600 范围造成「总生命恢复 100%」魔法伤害", matchTags: ["薪火印记"], why: "把纯防御奶技直接变成大范围持续清怪火环，配高回血词条数值极高。" },
+          { name: "青铜军团徽记", cat: "souvenir", rarity: "blue", stage: "稳健副选", values: "半径内有怪每 3 秒自动触发 25% 范围压倒性优势 + 25% 攻速与护盾", matchTags: ["青铜军团徽记"], why: "免手动频繁耗蓝，站怪堆自动刷魔晶护盾和攻速。" },
+          { name: "勇气之霎 · 吸血", cat: "skill", rarity: "purple", stage: "前期 T0", values: "吸血 +12% / 15% / 18% / 21%", matchTags: ["石堂城护手", "吸血鬼獠牙"], why: "官方前期第一顺位强化，高难前排站得住的根本。" },
+          { name: "强攻 · 生命恢复 & 持续时间", cat: "skill", rarity: "purple", stage: "前中期 T0", values: "生命恢复 +12/18/24/30；持续时间 +1/1.5/1.5/2 秒", matchTags: ["薪火印记", "圣化护服"], why: "保人+薪火印记直伤双重放大，持续时间拉长后配合减 CD 可无缝覆盖。" },
+          { name: "强攻 · 半径", cat: "skill", rarity: "blue", stage: "中期必补", values: "作用半径 +50 / 75 / 100 / 125", matchTags: ["薪火印记"], why: "让强攻从单体救人质变为群体套回血与群体薪火灼烧！" },
+          { name: "角斗士，集结！ · 永久伤害与冷却", cat: "skill", rarity: "gold", stage: "全期滚雪球", values: "提高每杀小怪/队长永久攻击与单次上限；缩短大招冷却", matchTags: ["指挥官号角", "加速护符"], why: "7.42a 首领全线加魔抗（科里奥克奇魔抗成长 5→6），实打实的永久物理攻击后期打首领最硬。" },
+          { name: "强化增幅器", cat: "general", rarity: "gold", stage: "中期镶嵌", values: "该装备上其余所有强化效果提高 0% / 15% / 25% / 35%", matchTags: [], why: "等主力古董上已镶满 2–3 枚优质词条后再塞进去，收益直接起飞。" },
+          { name: "长大（奇遇强化）", cat: "general", rarity: "blue", stage: "后期承伤", values: "最大生命值 +25%、移动速度 -25", matchTags: ["先锋盾"], why: "有恶牛角位移不怕 -25 移速，白拿 25% 血量上限硬吃难 5/6 精英爆发。" }
+        ],
+        combos: [
+          {
+            name: "「回血即爆炸」双重奶火永动机",
+            tags: ["薪火印记", "全知者头环", "圣化护服"],
+            pieces: ["薪火印记 (专属)", "全知者头环 (主池)", "强攻·半径 (+125)", "骑士剑 / 圣化护服"],
+            mechanism: "【薪火印记】把受强攻单位 100% 总生命恢复转为 600 范围每秒灼烧，而主池共享纪念品【全知者头环】在治疗单位时又对 450 范围造成治疗量 75% 的魔法伤害！点出「强攻·半径」一次罩住多名近战/召唤物后，多圈灼烧+治疗溅射叠在一起，站着不动怪群直接蒸发。",
+            pickToApply: ["薪火印记", "全知者头环", "圣化护服"]
+          },
+          {
+            name: "「借刀吸血」加特林队友代触发流",
+            tags: ["石堂城护手", "海军上将的弯刀", "吸血鬼獠牙"],
+            pieces: ["石堂城护手 (专属)", "高攻速队友 (巨魔/狙击手/直升机)", "海军上将的弯刀 (弹性池)", "石堂城护手·触发概率"],
+            mechanism: "很多人只看【石堂城护手】自己普攻 25% 触发，忽略了下半句：「友方英雄攻击时拥有一半概率触发军团自己的勇气之霎」！当队伍里有叠满攻速的巨魔或开高射火炮的飞机时，军团哪怕被控住，只要贴着怪就会疯狂抽搐反击回血，配弯刀 150% 矩形分裂清屏极爽。",
+            pickToApply: ["石堂城护手", "海军上将的弯刀", "吸血鬼獠牙"]
+          },
+          {
+            name: "「石堂城包工头」1 级无敌大军刷攻流",
+            tags: ["指挥官号角", "加速护符"],
+            pieces: ["指挥官号角 (专属)", "指挥官号角·步兵数量", "法术棱镜 (-20% CD)", "玲珑心"],
+            mechanism: "【指挥官号角】召唤的石堂士兵不仅无敌，而且攻击力 = 20 + 3倍单次上限 + 你全部已叠永久攻击。拿「步兵数量」纪念品强化多召无敌打手，双减 CD 把角斗场压到极短间隔，每房开局直接放圈让士兵替全队打工叠攻击。",
+            pickToApply: ["指挥官号角", "加速护符"]
+          }
+        ],
+        verifiedBuilds: [
+          {
+            title: "Ulti Reduction Cooldown（玩家实证通关）",
+            author: "Player · 12月18日结算",
+            diff: "难度 4 · 花衣小丑",
+            stats: "总伤害 430,954 · 治疗量 204,869 · 承伤 139,360 · 耗时 45:18",
+            gears: ["艾莫克之鞋", "圣化护服", "瑞斯图尔的奉献", "散夜对剑", "回音战刃", "欢欣之刃"],
+            souvenirs: ["青铜军团徽记", "石堂城护手", "薪火印记"],
+            note: "三专属齐聚的高容错前排模板：单局奶出 20.4 万治疗量，同时靠薪火印记与回音战刃连击补足 43 万输出。",
+            applyPicks: ["石堂城护手", "薪火印记", "圣化护服", "散华"]
+          },
+          {
+            title: "难 6+ 疯魔高胜率标准前排模板",
+            author: "社区 398 场难6+ 高频收敛配置",
+            diff: "难度 6+ · 疯魔推荐",
+            stats: "综合分 80.6 全英雄第 1 · 难6+ 胜局 398 场",
+            gears: ["恶牛角", "骑士剑", "秘术师铠甲", "法术棱镜", "极", "艾莫克之鞋"],
+            souvenirs: ["石堂城护手", "指挥官号角", "全知者头环"],
+            note: "恶牛角免卷轴解决切入与魔免，秘术师铠甲给全队套 425 纯粹吸收反伤盾克制难 5/6 双倍邪异精英爆发。",
+            applyPicks: ["石堂城护手", "指挥官号角", "散华", "先锋盾"]
+          }
+        ]
+      },
+      {
+        id: "sniper",
+        name: "狙击手",
+        en: "Sniper",
+        attr: "agi",
+        attrLabel: "敏捷",
+        free: false,
+        unlockText: "100 齿轮",
+        tier: "S+",
+        score: "68.1",
+        winStats: "851 胜 · 难6+ 191场 (登场率 31.3% 物理一哥)",
+        role: "首领融化 · 远程清波",
+        featuredTag: "难4–6 物理稳过王 · 51秒融化最终首领",
+        oneLiner: "7.42a 全首领加魔抗后的物理真神：弩炮超远射程站撸，弹鼓无限叠攻速，训练瞄准镜穿透刷敏捷。",
+        playTip: "先走到能打满全程的安全位置再按【瞄准】！弹鼓叠起来的 +50/次攻速只保留到本次瞄准结束，开火前走位比打一半挪窝划算得多。",
+        metaUpgrade: "进攻 → 强化 → 生存（先在「进攻」投 6 点走到第 4 步拿 +80 攻击距离）",
+        bossTip: "有【训练瞄准镜】时斜向走位，让队长怪身后站着一排小怪再用暗杀收尾吃满锥形穿透与永久 +3 敏捷/+50 伤害。终场前留足 500–800 金买命钱。",
+        pickerSouvenirs: [
+          { id: "训练瞄准镜", label: "训练瞄准镜", exclusive: true },
+          { id: "弹鼓", label: "弹鼓", exclusive: true },
+          { id: "高爆炮弹", label: "高爆炮弹", exclusive: true },
+          { id: "短管枪筒", label: "短管枪筒", exclusive: true },
+          { id: "加特林核心", label: "加特林核心 (主池)", exclusive: false },
+          { id: "夜银战刃", label: "夜银战刃 / 无翼太刀", exclusive: false }
+        ],
+        pickerItems: [
+          { id: "魔力箭袋", label: "魔力箭袋 / 魔龙枪" },
+          { id: "黯灭", label: "黯灭 (转守卫之眼)" },
+          { id: "振奋宝石", label: "振奋宝石 / 暮狼毛皮" },
+          { id: "基恩镜片", label: "基恩镜片 (0卷轴望远镜)" },
+          { id: "雷神之锤", label: "漩涡 / 雷神之锤" }
+        ],
+        decisionRules: [
+          {
+            when: ["弹鼓", "加特林核心", "魔力箭袋"],
+            title: "锁死【弩炮机关枪站撸流】",
+            advice: "魔力箭袋+魔龙枪必留 1,800 金合【弩炮】(+400 远程攻距+击退)！强化优先抓「瞄准·持续时间 (+1~4秒)」与「瞄准·攻距」，让弹鼓单轮叠出数百攻速。"
+          },
+          {
+            when: ["黯灭", "夜银战刃", "雷神之锤"],
+            title: "高难疯魔首领杀手：【守卫之眼】物理易伤流",
+            advice: "参照难 12 疯魔 51 秒杀首领实证：黯灭+铁意头盔合【守卫之眼】（石化凝视 +25% 物理易伤 & -8 护甲），配雷神之锤+代达罗斯之殇无视 7.42a 首领高魔抗！"
+          },
+          {
+            when: ["训练瞄准镜", "基恩镜片"],
+            title: "走【暗杀收队长滚雪球流】",
+            advice: "1 级学暗杀，每个队长怪务必留暗杀补刀（永久 +3 敏捷/+50 暗杀伤/-5% 前摇）！经济紧时用基恩镜片 0 卷轴合【望远镜】。"
+          },
+          {
+            when: ["高爆炮弹", "短管枪筒", "振奋宝石"],
+            title: "怪海控场过渡：先合【精灵外衣】保买命钱",
+            advice: "高爆炮弹让榴霰弹死怪连环炸晕 1 秒；若攒弩炮 1,800 卷轴会花光买命钱，先用暮狼毛皮+振奋宝石 500 卷轴合【精灵外衣】稳血线。"
+          }
+        ],
+        routes: [
+          {
+            id: "snp_r1",
+            name: "路线 A · 弹鼓弩炮超远加特林流（首选主流）",
+            badge: "最爽站撸",
+            matchTags: ["弹鼓", "加特林核心", "魔力箭袋", "振奋宝石"],
+            trigger: "拿到【弹鼓】或主池【加特林核心】，商店刷出阔剑/魔力法杖或魔龙枪。",
+            steps: [
+              { stage: "前期过渡", text: "阔剑+魔力法杖先合中阶古董【魔力箭袋】(2,700金)，接魔龙枪", antiques: ["魔力箭袋"] },
+              { stage: "核心古董", text: "攒 1,800 卷轴出【弩炮】(6,500金，+400攻距+普攻50击退)；缺钱先合【精灵外衣】", antiques: ["弩炮", "精灵外衣"] },
+              { stage: "终局神装", text: "补代达罗斯之殇 + 【守卫之眼】破甲 + 【极】敏捷态", antiques: ["守卫之眼", "极"] }
+            ],
+            keyAugs: "瞄准·攻距加成 (主动+75~150) → 瞄准·持续时间 (+1~4秒) → 基恩瞄准镜·额外伤害",
+            tactic: "超远射程配合弩炮每枪 50 击退，近战精英怪连你的衣角都摸不到就被射碎。"
+          },
+          {
+            id: "snp_r2",
+            name: "路线 B · 守卫之眼破甲流血速杀流（高难疯魔专精）",
+            badge: "难12 51秒杀Boss",
+            matchTags: ["夜银战刃", "黯灭", "雷神之锤"],
+            trigger: "冲难 5 / 难 6+ 疯魔，哪怕没刷出专属纪念品，拿到弹射/流血通用纪念品同样天胡。",
+            steps: [
+              { stage: "前期过渡", text: "动力鞋 + 漩涡清波，尽早拿黯灭减甲", antiques: [] },
+              { stage: "核心古董", text: "黯灭 + 铁意头盔合【守卫之眼】(5,975金，主动石化 +25% 物理易伤)", antiques: ["守卫之眼"] },
+              { stage: "终局神装", text: "雷神之锤 + 代达罗斯之殇 + 撒旦之邪力 + 怪蛇之息", antiques: [] }
+            ],
+            keyAugs: "装备基础属性 (+25%~100%) → 爆头·触发概率 → 缩小 (+65移速/-15%生命)",
+            tactic: "首领战贴近开守卫之眼石化挂 25% 物理易伤与 -8 甲，开撒旦对撸 50 秒融化木偶王。"
+          },
+          {
+            id: "snp_r3",
+            name: "路线 C · 训练瞄准镜穿透狙杀流（成长副核）",
+            badge: "30.3% 第一抓取率",
+            matchTags: ["训练瞄准镜", "高爆炮弹", "基恩镜片"],
+            trigger: "开局首抽【训练瞄准镜】（1 级直接学暗杀，杀队长永久叠敏与减前摇）。",
+            steps: [
+              { stage: "前期过渡", text: "515 金先合【基恩镜片】解决暗杀蓝耗与施法距离", antiques: ["基恩镜片"] },
+              { stage: "核心古董", text: "0 卷轴升级【望远镜】(全队远程+150攻距) + 【弩炮】", antiques: ["望远镜", "弩炮"] },
+              { stage: "终局神装", text: "【法术棱镜】减暗杀与榴霰弹 CD，或转暴击物理装享受高敏捷收益", antiques: ["法术棱镜"] }
+            ],
+            keyAugs: "暗杀·伤害 (+150~375) → 训练瞄准镜·击杀队长获敏 → 暗杀·冷却与魔耗",
+            tactic: "盯死每房头上有标记的队长怪用暗杀收尾，叠满 10 次后暗杀瞬发、敏捷爆炸。"
+          }
+        ],
+        augments: [
+          { name: "训练瞄准镜", cat: "souvenir", rarity: "gold", stage: "开局 T0", values: "1级学暗杀+锥形60%穿透；杀队长永久+3敏捷/+50伤害/-5%前摇", matchTags: ["训练瞄准镜"], why: "30.3% 登场率榜首，既解决单点清波，又白嫖海量永久敏捷与瞬发大招。" },
+          { name: "弹鼓", cat: "souvenir", rarity: "gold", stage: "站撸 T0", values: "瞄准期间每次普攻叠加 +50 攻速，持续至瞄准结束", matchTags: ["弹鼓"], why: "没有层数上限！只要瞄准持续时间够长，后半段攻速直接拉满极限。" },
+          { name: "高爆炮弹", cat: "souvenir", rarity: "purple", stage: "怪海控场", values: "榴霰弹下死亡的敌人爆炸，眩晕 325 范围 1 秒并炸 50% 累计榴霰弹伤", matchTags: ["高爆炮弹"], why: "难 5 双倍精英怪冲脸救星，死一只炸晕一片形成连锁反应。" },
+          { name: "短管枪筒", cat: "souvenir", rarity: "blue", stage: "防贴脸", values: "8秒CD主动锥形 600 距离必爆头：2倍伤害+10倍减速+强力击退", matchTags: ["短管枪筒"], why: "被刺客/突进怪贴身时一枪推开整片扇形。" },
+          { name: "瞄准 · 主动/被动攻击距离 & 持续时间", cat: "skill", rarity: "purple", stage: "前期必拿", values: "主动攻距 +75~150 / 被动 +30~60；持续时间 +1/2/3/4 秒", matchTags: ["弹鼓", "魔力箭袋"], why: "攻距配合「基恩瞄准镜」先天转攻击力，持续时间直接决定弹鼓能叠多高。" },
+          { name: "装备基础属性", cat: "general", rarity: "gold", stage: "中期神镶嵌", values: "提高该装备属性加成和被动效果 25% / 50% / 75% / 100%", matchTags: ["魔力箭袋", "黯灭"], why: "镶在代达罗斯之殇、弩炮或守卫之眼上，单件装备双倍数值！" },
+          { name: "霜灼颅骨（弹性池纪念品）", cat: "souvenir", rarity: "purple", stage: "风筝神件", values: "造成魔法或纯粹伤害时施加 4 秒冰封禁制", matchTags: ["雷神之锤", "魔力箭袋"], why: "弩炮普攻自带 65 魔伤、电锤自带闪电魔伤，每枪直接挂冰封禁制控到死！" }
+        ],
+        combos: [
+          {
+            name: "「枪枪冰封」弩炮 + 霜灼颅骨无限风筝流",
+            tags: ["魔力箭袋", "雷神之锤"],
+            pieces: ["弩炮 (古董)", "霜灼颅骨 (弹性池纪念品)", "高爆炮弹 / 雷神之锤"],
+            mechanism: "弹性池的【霜灼颅骨】要求「造成魔法或纯粹伤害」才触发 4 秒冰封禁制；而【弩炮】被动攻城射击让狙击手**每一次普攻**都附带 65 点魔法伤害与 50 击退！两者一合体，纯物理平 A 变成全自动远程冰封控制链。",
+            pickToApply: ["魔力箭袋", "雷神之锤"]
+          },
+          {
+            name: "「无专属疯魔速杀」弹射流血 + 石化易伤",
+            tags: ["夜银战刃", "黯灭", "雷神之锤"],
+            pieces: ["夜银战刃 (弹射飞刃)", "无翼太刀 (叠加4%物理流血)", "守卫之眼 (石化+25%物理易伤)", "代达罗斯之殇"],
+            mechanism: "来自难 12（疯魔 7）51 秒秒杀最终首领的实战黑科技：完全不依赖专属纪念品，靠高暴击基础一枪配合【守卫之眼】+25% 物理易伤与 -8 护甲，叠满【无翼太刀】7 秒物理流血并用【夜银战刃】清场，专治 7.42a 高魔抗首领。",
+            pickToApply: ["夜银战刃", "黯灭", "雷神之锤"]
+          }
+        ],
+        verifiedBuilds: [
+          {
+            title: "IGOR TEAM（难 12 疯魔 · 51 秒融化首领）",
+            author: "Player · 12月18日结算",
+            diff: "难度 12 · 疯魔 7",
+            stats: "总伤害 1,203,181 · 最终首领伤 166,702 · 首领耗时 0分51秒",
+            gears: ["守卫之眼", "雷神之锤", "代达罗斯之殇", "撒旦之邪力", "怪蛇之息", "动力鞋"],
+            souvenirs: ["无底巨颚", "无翼太刀", "夜银战刃"],
+            note: "零专属纪念品照样通杀疯魔 7！守卫之眼主动石化 +25% 物理易伤配合大电锤大炮，51 秒瞬秒最终首领。",
+            applyPicks: ["夜银战刃", "黯灭", "雷神之锤"]
+          }
+        ]
+      },
+      {
+        id: "troll_warlord",
+        name: "巨魔战将",
+        en: "Troll Warlord",
+        attr: "agi",
+        attrLabel: "敏捷",
+        free: false,
+        unlockText: "100 齿轮",
+        tier: "S+",
+        score: "65.4",
+        winStats: "533 胜 · 难6+ 143场 (难5最快 1:27 首领纪录核)",
+        role: "首领速杀 · 不死战神",
+        featuredTag: "难6疯魔首通 · 78秒斩杀隐藏首领阿哈利姆",
+        oneLiner: "1 级大招杀怪无限续杯不死，热血战魂换目标保半数层数，死亡尸爆飞斧清屏，单挑阿哈利姆天花板。",
+        playTip: "盯死血厚的精英/首领先把【热血战魂】层数叠满！即便有【狂怒指环】换目标也会掉一半层数，不要频繁左右横跳切小怪。",
+        metaUpgrade: "进攻 → 生存 → 强化（先在「进攻」投 6 点走到第 4 步拿 +80 攻击距离）",
+        bossTip: "有【催眠盐】时，开大招战斗专注期间尽量抢小怪和队长尾刀（每只小怪续 0.1 秒、队长/首领续 2 秒），能在首领狂暴阶段硬顶不死。",
+        pickerSouvenirs: [
+          { id: "狂怒指环", label: "狂怒指环", exclusive: true },
+          { id: "催眠盐", label: "催眠盐", exclusive: true },
+          { id: "戏法短斧", label: "戏法短斧", exclusive: true },
+          { id: "狂战士套件", label: "狂战士套件", exclusive: true },
+          { id: "无翼太刀", label: "无翼太刀 (主池流血)", exclusive: false },
+          { id: "加特林核心", label: "加特林核心 (弹性)", exclusive: false }
+        ],
+        pickerItems: [
+          { id: "疯狂面具", label: "疯狂面具 (转复仇者之斧)" },
+          { id: "散华", label: "散华 / 吸血鬼獠牙" },
+          { id: "黯灭", label: "黯灭 / 水晶剑" },
+          { id: "臂甲", label: "臂甲 (转艾莫克/极)" },
+          { id: "加速护符", label: "加速护符 (转法术棱镜)" }
+        ],
+        decisionRules: [
+          {
+            when: ["疯狂面具", "狂怒指环", "加特林核心"],
+            title: "绝配古董：【复仇者之斧】自沉默白嫖 +30 攻 & +100 攻速",
+            advice: "疯狂面具+恶魔刀锋+夜叉仅需 250 卷轴合【复仇者之斧】(6,250金)！先开飞斧/大招再按复仇者之斧，自我沉默直接触发被动 +30 攻击力与 22% 物理吸血。"
+          },
+          {
+            when: ["狂怒指环", "无翼太刀", "黯灭"],
+            title: "直奔【8k 暴击 · 阿哈利姆速杀流】",
+            advice: "参照难 9 疯魔 78 秒杀阿哈利姆实证：拉满「热血战魂·最大层数 & 每层攻速」，出黯灭 + 代达罗斯之殇 + 撒旦，单点叠层同时靠无翼太刀每秒 4% 叠加流血融化 Boss！"
+          },
+          {
+            when: ["催眠盐", "加速护符", "散华"],
+            title: "走【无限战斗专注免死续航流】",
+            advice: "催眠盐 1 级学大招且杀怪延时，配【法术棱镜】(-20% CD) + 【骑士剑】双吸血，大招真空期极短，高难容错拉满。"
+          }
+        ],
+        routes: [
+          {
+            id: "tw_r1",
+            name: "路线 A · 狂怒流血暴击弑神流（疯魔速杀王）",
+            badge: "78秒杀阿哈利姆",
+            matchTags: ["狂怒指环", "无翼太刀", "黯灭", "疯狂面具"],
+            trigger: "拿到【狂怒指环】或主池【无翼太刀】，队伍需要你主担首领单体输出。",
+            steps: [
+              { stage: "前期散件", text: "疯狂面具 / 漩涡过渡清小怪，优先补黯灭减甲", antiques: [] },
+              { stage: "核心古董", text: "疯脸升【复仇者之斧】(250卷轴) 或黯灭升【守卫之眼】，鞋选【艾莫克之鞋】", antiques: ["复仇者之斧", "守卫之眼", "艾莫克之鞋"] },
+              { stage: "终局神装", text: "代达罗斯之殇 + 撒旦之邪力 + 迅疾闪光 / 【极】", antiques: ["极"] }
+            ],
+            keyAugs: "热血战魂·每层攻速 (2~5) → 热血战魂·最大层数 → 战斗姿态·每30攻速提供护甲",
+            tactic: "满层战魂配合「每 30 攻速转护甲」强化，攻速越高护甲越厚，打死当前怪还会按层数散射全屏飞镖！"
+          },
+          {
+            id: "tw_r2",
+            name: "路线 B · 催眠盐无限大招战坦流（单排稳过）",
+            badge: "无限续杯不死",
+            matchTags: ["催眠盐", "戏法短斧", "散华", "加速护符", "臂甲"],
+            trigger: "开局拿到【催眠盐】或【戏法短斧】，队伍缺前排需要你顶在第一线。",
+            steps: [
+              { stage: "前期过渡", text: "动力鞋 + 【臂甲】(2,000金) 撑肉，接散华", antiques: ["臂甲"] },
+              { stage: "核心古董", text: "合【艾莫克之鞋】+【骑士剑】双吸血，补【法术棱镜】压大招冷却", antiques: ["艾莫克之鞋", "骑士剑", "法术棱镜"] },
+              { stage: "终局神装", text: "代达罗斯之殇 + 瑞斯图尔的奉献 / 正义之斧", antiques: [] }
+            ],
+            keyAugs: "战斗专注·持续时间 → 战斗专注·冷却与魔耗 → 催眠盐·每次击杀延长时间",
+            tactic: "残血再开战斗专注锁血疯吸，瞄准残血小怪群或队长收割续秒，一波团战大招能续到十几秒。"
+          }
+        ],
+        augments: [
+          { name: "狂怒指环", cat: "souvenir", rarity: "gold", stage: "质变 T0", values: "换目标保留 50% 战魂层数；目标死时每层战魂射出一发 50% 伤远程散射", matchTags: ["狂怒指环"], why: "彻底治好巨魔换目标断档痛点，还附赠「叠满层杀怪散射清屏」神技！" },
+          { name: "催眠盐", cat: "souvenir", rarity: "gold", stage: "保命 T0", values: "1级学战斗专注 & 上限+1；大招期杀小怪+0.1秒，杀队长/首领+2秒", matchTags: ["催眠盐"], why: "高难防暴毙天花板，怪越多不死时间越长。" },
+          { name: "无翼太刀（主池纪念品）", cat: "souvenir", rarity: "purple", stage: "打Boss神件", values: "每次普攻施加可无限叠加流血：每秒造成原伤害 4% 物理伤，持续 7 秒", matchTags: ["无翼太刀"], why: "巨魔极限攻速 1 秒好几刀，7 秒无限叠层物理流血相当于额外多打 28%+ 总伤！" },
+          { name: "战斗姿态 · 每 30 攻速提供的护甲", cat: "skill", rarity: "gold", stage: "攻防一体 T0", values: "按每 30 点攻击速度转化为自身护甲", matchTags: ["狂怒指环", "加特林核心"], why: "巨魔随手几百攻速，一条词条直接白嫖几十点护甲，硬抗物理首领。" },
+          { name: "热血战魂 · 每层额外攻速 & 最大层数", cat: "skill", rarity: "purple", stage: "全期核心", values: "每层额外攻速 +2 / 3 / 4 / 5；提高层数上限", matchTags: ["狂怒指环"], why: "同时放大单体 DPS、攻速转护甲数值，以及狂怒指环死怪散射飞斧数量！" }
+        ],
+        combos: [
+          {
+            name: "「满层散射烟花」战魂叠层 + 狂怒指环清场流",
+            tags: ["狂怒指环", "加特林核心"],
+            pieces: ["狂怒指环 (专属)", "热血战魂·最大层数", "加特林核心 / 漩涡"],
+            mechanism: "很多人以为巨魔打群怪慢，但【狂怒指环】在当前目标死亡瞬间，会**按当前热血战魂层数**分别向范围内不同随机敌人各射一发远程攻击！先把大怪/精英打死，瞬间爆出十几二十发带攻击特效（电锤/流血/暴击）的子弹洗地。",
+            pickToApply: ["狂怒指环", "加特林核心"]
+          },
+          {
+            name: "「自沉默加攻」复仇者之斧无副作用爆发",
+            tags: ["疯狂面具", "催眠盐"],
+            pieces: ["复仇者之斧 (古董 · 仅250卷轴)", "战斗专注 (先手开大)"],
+            mechanism: "【复仇者之斧】主动狂暴给 +100 攻速但会沉默自身，恰好激活它自己的被动「被沉默时额外 +30 攻击力」；巨魔本来开大后就自动追砍不需要放技能，250 金卷轴白拿疯脸超级进化版。",
+            pickToApply: ["疯狂面具", "催眠盐"]
+          }
+        ],
+        verifiedBuilds: [
+          {
+            title: "8k 暴击（难 9 疯魔 · 1分18秒斩阿哈利姆）",
+            author: "Player · 12月18日结算",
+            diff: "难度 9 · 疯魔 4",
+            stats: "总伤害 1,673,155 · 首领伤害 416,147 · 阿哈利姆耗时 1分18秒",
+            gears: ["代达罗斯之殇", "黯灭", "撒旦之邪力", "漩涡", "迅疾闪光", "莫尔迪基安的护足"],
+            souvenirs: ["狂怒指环", "无翼太刀", "亚巴顿之纱"],
+            note: "极致物理爆发配无翼太刀无限叠流血，78 秒直接融化隐藏首领阿哈利姆！",
+            applyPicks: ["狂怒指环", "无翼太刀", "黯灭"]
+          },
+          {
+            title: "双古董催眠盐均衡战神流",
+            author: "Player · 12月18日结算",
+            diff: "难度 3 · 滑稽戏",
+            stats: "总伤害 1,141,290 · 治疗 118,262 · 承伤 141,312",
+            gears: ["艾莫克之鞋", "骑士剑", "法术棱镜", "代达罗斯之殇", "正义之斧", "瑞斯图尔的奉献"],
+            souvenirs: ["戏法短斧", "凤凰余烬", "催眠盐"],
+            note: "法术棱镜+催眠盐无缝战斗专注，自带凤凰蛋免死容错极高。",
+            applyPicks: ["催眠盐", "戏法短斧", "散华", "加速护符"]
+          }
+        ]
+      },
+      {
+        id: "gyrocopter",
+        name: "矮人直升机",
+        en: "Gyrocopter",
+        attr: "agi",
+        attrLabel: "敏捷",
+        free: true,
+        unlockText: "0 齿轮免费",
+        tier: "S",
+        score: "56.7",
+        winStats: "538 胜 · 难6+ 75场 (0齿轮清屏炮台王)",
+        role: "全屏清波 · 弹幕炮台",
+        featuredTag: "0齿轮免费 · 无敌炮塔&僚机全屏洗地",
+        oneLiner: "火箭弹幕丢地面变无敌炮塔（或挂给军团代发），召唤飞弹叫僚机全屏扫射，高射火炮铺满火海。",
+        playTip: "等怪群一起走进射程再按【高射火炮】避免浪费次数！拿到【火箭炮架】后别挂自己身上冲脸——把弹幕丢给贴脸前排队友或放怪堆地上变无敌炮塔，自己在后排安全平 A！",
+        metaUpgrade: "进攻 → 技能 → 强化（先在「进攻」投 6 点走到第 4 步拿 +80 攻击距离）",
+        bossTip: "高射火炮前 1 发带【凝固汽油弹阵】会铺 4 秒火径（每 0.5 秒 50% 攻击力伤害），站位让首领与怪群连成一线收益最高。",
+        pickerSouvenirs: [
+          { id: "僚机徽章", label: "僚机徽章", exclusive: true },
+          { id: "凝固汽油弹阵", label: "凝固汽油弹阵", exclusive: true },
+          { id: "火箭炮架", label: "火箭炮架", exclusive: true },
+          { id: "飞行员电台", label: "飞行员电台", exclusive: true },
+          { id: "夜银战刃", label: "夜银战刃 (主池弹射)", exclusive: false },
+          { id: "加特林核心", label: "加特林核心 (弹性)", exclusive: false }
+        ],
+        pickerItems: [
+          { id: "臂甲", label: "动力鞋 / 臂甲" },
+          { id: "振奋宝石", label: "振奋宝石 / 暮狼毛皮" },
+          { id: "魔力箭袋", label: "魔力箭袋 / 魔龙枪" },
+          { id: "加速护符", label: "加速护符 (法系弹幕)" }
+        ],
+        decisionRules: [
+          {
+            when: ["凝固汽油弹阵", "夜银战刃", "魔力箭袋", "振奋宝石"],
+            title: "优先走【高射火海物理平 A 流】",
+            advice: "先做【艾莫克之鞋】撑三围；若振奋宝石比魔龙枪先到手，先合【精灵外衣】(500卷轴)，最后补【弩炮】拉满射程与火径长度！"
+          },
+          {
+            when: ["火箭炮架", "僚机徽章", "飞行员电台", "加速护符"],
+            title: "直接转【无敌炮塔 + 僚机轰炸法系流】",
+            advice: "加速护符转【法术棱镜】(-20% CD) + 【永恒遗物】(+15% 法强)！追踪导弹触发电台飞弹，召唤飞弹派出僚机全屏火箭弹幕，地面还立着无敌炮塔！"
+          }
+        ],
+        routes: [
+          {
+            id: "gy_r1",
+            name: "路线 A · 汽油火径高射炮台流（物理主流）",
+            badge: "清波最稳",
+            matchTags: ["凝固汽油弹阵", "夜银战刃", "加特林核心", "臂甲", "振奋宝石", "魔力箭袋"],
+            trigger: "拿到【凝固汽油弹阵】或【夜银战刃】，走攻击力与高射火炮多重目标路线。",
+            steps: [
+              { stage: "第一古董", text: "动力鞋 + 【臂甲】先升【艾莫克之鞋】(5,400金) 自由切力/敏保生存", antiques: ["臂甲", "艾莫克之鞋"] },
+              { stage: "第二古董", text: "振奋宝石先到合【精灵外衣】(5,500金)；魔龙枪先到攒钱合【弩炮】(6,500金)", antiques: ["精灵外衣", "弩炮"] },
+              { stage: "终局神装", text: "代达罗斯之殇 + 撒旦之邪力 + 【极】敏捷态", antiques: ["极"] }
+            ],
+            keyAugs: "高射火炮·额外目标数 (+2~5) → 侧翼机枪·数量 (传说+1架) → 装备基础属性 (+25%~100%)",
+            tactic: "汽油火径按飞机攻击力 50% 每 0.5 秒结算一次（4 秒共 400% 攻击力 AOE！），攻击力越高火海越恐怖。"
+          },
+          {
+            id: "gy_r2",
+            name: "路线 B · 无敌炮塔 & 双大招僚机轰炸流（逃课快乐流）",
+            badge: "32% 热门纪念品",
+            matchTags: ["僚机徽章", "火箭炮架", "飞行员电台", "加速护符"],
+            trigger: "拿到【火箭炮架】+【僚机徽章】/【飞行员电台】中的任意两件。",
+            steps: [
+              { stage: "前期过渡", text: "【仙灵饰品】(850金) + 【加速护符】(2,000金) 拉满回蓝与减 CD", antiques: ["仙灵饰品", "加速护符"] },
+              { stage: "核心古董", text: "【法术棱镜】(-20% CD) + 【永恒遗物】(+15% 技能增强)", antiques: ["法术棱镜", "永恒遗物"] },
+              { stage: "终局神装", text: "玲珑心 + 【望远镜】(+150 施法/攻距，炮塔丢得更远)", antiques: ["望远镜"] }
+            ],
+            keyAugs: "火箭弹幕·额外等级 (+1/+2) → 火箭弹幕·半径 (+45~165) → 召唤飞弹·打击次数与冷却",
+            tactic: "自己在后排疯狂往怪堆中心种无敌弹幕炮塔、放导弹召唤天降飞弹与僚机洗地，几乎零承伤通关。"
+          }
+        ],
+        augments: [
+          { name: "僚机徽章", cat: "souvenir", rarity: "gold", stage: "开局 T0", values: "1级学召唤飞弹 & 上限+1；每次轰炸派 1 架僚机飞越全屏扫射火箭弹幕", matchTags: ["僚机徽章"], why: "32% 登场率第一纪念品，1 级直接拥有超大范围清场大招且完美吃火箭弹幕强化！" },
+          { name: "火箭炮架", cat: "souvenir", rarity: "gold", stage: "机制质变", values: "弹幕持续+1秒；改为 650 距离对友军代发或对地部署无敌弹幕炮塔", matchTags: ["火箭炮架"], why: "彻底解放脆皮飞机贴脸放 1 技能的送死尴尬，无敌炮塔还能远程清危险区。" },
+          { name: "凝固汽油弹阵", cat: "souvenir", rarity: "purple", stage: "物理核心", values: "高射火炮首枪每发子弹留 4 秒火径，每 0.5 秒造 50% 攻击力伤害", matchTags: ["凝固汽油弹阵"], why: "26.6% 高频抓取，怪多时多条火径交叉重叠，瞬间烧穿整波怪。" },
+          { name: "高射火炮 · 额外目标数", cat: "skill", rarity: "purple", stage: "前期 T0", values: "额外目标数 +2 / 3 / 4 / 5", matchTags: ["凝固汽油弹阵", "夜银战刃"], why: "前期第一顺位，目标数越多汽油火径铺得越密。" },
+          { name: "侧翼机枪 · 侧翼机枪数量", cat: "skill", rarity: "gold", stage: "中期传说必锁", values: "侧翼机枪数量 +0 / 0 / 0 / 1（仅传说档生效）", matchTags: ["魔力箭袋"], why: "刷出金色传说必拿！侧翼机枪直接翻倍自动触发攻击特效。" }
+        ],
+        combos: [
+          {
+            name: "「寄生前排」军团冲脸 + 飞机远程挂火箭炮架",
+            tags: ["火箭炮架", "加速护符"],
+            pieces: ["火箭炮架 (专属)", "火箭弹幕·半径 (+165) & 每秒火箭数", "前排队友 (军团/玛尔斯/斧王)"],
+            mechanism: "【火箭炮架】不仅能放地上当无敌塔，还能**直接套在冲锋的前排队友身上**由他代为发射弹幕！配合「弹幕持续 +1 秒」与减 CD，军团开恶牛角冲进怪堆时身上挂着你的满级大半径火箭弹幕，而你站在屏幕最边缘零风险输出。",
+            pickToApply: ["火箭炮架", "加速护符"]
+          },
+          {
+            name: "「电台呼唤僚机」追踪导弹双大招联动",
+            tags: ["飞行员电台", "僚机徽章", "加速护符"],
+            pieces: ["飞行员电台 (导弹触发60%召唤飞弹)", "僚机徽章 (召唤飞弹派弹幕僚机)", "追踪导弹·充能恢复时间"],
+            mechanism: "【飞行员电台】让每发追踪导弹命中都自动砸下一发 60% 召唤飞弹，同时两个纪念品都吃召唤飞弹与火箭弹幕词条加成，满地导弹红圈加空中僚机扫射视觉效果拉满。",
+            pickToApply: ["飞行员电台", "僚机徽章", "加速护符"]
+          }
+        ],
+        verifiedBuilds: [
+          {
+            title: "官方 7.42a 三古董平滑炮台模板",
+            author: "538 场验证胜局主流路线",
+            diff: "难度 4–6 通用主力",
+            stats: "综合分 56.7 (S档) · 难6+ 75 场胜局",
+            gears: ["艾莫克之鞋", "精灵外衣", "弩炮", "代达罗斯之殇", "撒旦之邪力", "雷神之锤"],
+            souvenirs: ["僚机徽章", "凝固汽油弹阵", "夜银战刃"],
+            note: "鞋子起步平滑不卡钱，高射火炮火径配夜银战刃弹射清小怪，弩炮+大炮保证首领单体输出。",
+            applyPicks: ["僚机徽章", "凝固汽油弹阵", "夜银战刃", "臂甲"]
+          }
+        ]
+      },
+      {
+        id: "lina",
+        name: "莉娜",
+        en: "Lina",
+        attr: "int",
+        attrLabel: "智力",
+        free: true,
+        unlockText: "0 齿轮免费",
+        tier: "S",
+        score: "56.3",
+        winStats: "606 胜 · 难6+ 99场 (0齿轮最强法物双修核)",
+        role: "首领点杀 · 无敌位移",
+        featuredTag: "0齿轮免费 · 神灭斩一劈三道 + 龙翼全程无敌",
+        oneLiner: "分裂雷击让神灭斩对单 Boss 连劈三道闪电，龙翼御龙飞行全程无敌逃课，余烬之魂平 A 挂慢热。",
+        playTip: "有【分裂雷击】时，先用龙破斩清掉杂兵，再**正面朝向首领/高血怪**放神灭斩！额外两道闪电只劈莉娜前方锥形目标，周围没杂兵时会连续 3 道全劈在同一个 Boss 头上！",
+        metaUpgrade: "技能 → 强化 → 相关资源（先在「技能」投 6 点走到第 4 步拿 +5% 冷却缩减）",
+        bossTip: "拿到【龙翼】后记得切换龙破斩的「多样施法（右键/Alt切换）」！起飞到落点全程无敌并暂时离开战场，用来无伤硬躲科里奥克奇弹幕海与秒杀技。",
+        pickerSouvenirs: [
+          { id: "分裂雷击", label: "分裂雷击", exclusive: true },
+          { id: "龙翼", label: "龙翼", exclusive: true },
+          { id: "余烬之魂", label: "余烬之魂", exclusive: true },
+          { id: "至耀核心", label: "至耀核心", exclusive: true },
+          { id: "基恩信标", label: "基恩信标 (主池炮塔)", exclusive: false },
+          { id: "大魔导师之杖", label: "大魔导师之杖 (弹性)", exclusive: false }
+        ],
+        pickerItems: [
+          { id: "仙灵饰品", label: "仙灵饰品 (转永恒遗物)" },
+          { id: "加速护符", label: "加速护符 (转法术棱镜)" },
+          { id: "达贡之神力", label: "达贡之神力 (转魔鬼意志)" },
+          { id: "灵匣", label: "灵匣 / 水晶剑 (转绝刃)" }
+        ],
+        decisionRules: [
+          {
+            when: ["分裂雷击", "仙灵饰品", "加速护符"],
+            title: "首选【三重神灭斩高频点杀流】",
+            advice: "仙灵饰品 (850金) 第一时间升【永恒遗物】(4,650金，+15%法强)，再补【法术棱镜】(-20% CD)！清光小怪正面贴脸一发神灭斩三连劈融化精英与首领。"
+          },
+          {
+            when: ["达贡之神力"],
+            title: "注意【魔鬼意志】队长补刀阈值！",
+            advice: "已有高等级红杖且队伍愿意把队长怪留给你「能量爆发」最后一击时再转【魔鬼意志】(每升1级+100伤/+30施法距离，所需击杀数递增1)；若抢不到队长尾刀，先做【法术棱镜】更稳！"
+          },
+          {
+            when: ["余烬之魂", "灵匣"],
+            title: "转【炽魂加特林慢热双修流】",
+            advice: "余烬之魂让普攻按伤害挂慢热（每层炽魂+3%），灵匣+水晶剑 0 卷轴合【绝刃】(4,600金，神灭斩额外附带攻击力暴击魔伤)，抓「炽魂·最大层数」法物双爆！"
+          }
+        ],
+        routes: [
+          {
+            id: "lina_r1",
+            name: "路线 A · 分裂雷击三重神灭法核流（主流首选）",
+            badge: "28.5% 第一抓位",
+            matchTags: ["分裂雷击", "龙翼", "大魔导师之杖", "仙灵饰品", "加速护符"],
+            trigger: "拿到【分裂雷击】或【龙翼】，走纯正高频法术爆发与无敌机动。",
+            steps: [
+              { stage: "超顺滑出门", text: "850 金先合【仙灵饰品】，接神秘法杖直升【永恒遗物】(4,650金，+15%法强)", antiques: ["仙灵饰品", "永恒遗物"] },
+              { stage: "核心减CD", text: "【加速护符】升【法术棱镜】(5,400金，-20% CD)，神灭斩与龙翼位移高频转好", antiques: ["加速护符", "法术棱镜"] },
+              { stage: "终局神装", text: "前中期红杖顺则升【魔鬼意志】；否则补玲珑心 + 【苍洋魔杖】无敌泡泡保命", antiques: ["魔鬼意志", "苍洋魔杖"] }
+            ],
+            keyAugs: "神灭斩·伤害 (+150~375) → 神灭斩·额外等级 (传说+1) → 相邻插槽增幅器 (+25%~100%)",
+            tactic: "利用垂直相邻插槽把「相邻插槽增幅器」夹在两条神灭斩强化中间，单发三道雷劈出夸张爆发。"
+          },
+          {
+            id: "lina_r2",
+            name: "路线 B · 余烬炽魂法物双修机关枪（克高魔抗Boss）",
+            badge: "平A叠慢热黑科技",
+            matchTags: ["余烬之魂", "至耀核心", "基恩信标", "灵匣"],
+            trigger: "7.42a 高难首领魔抗高，拿到【余烬之魂】用超高频普攻持续挂慢热灼烧。",
+            steps: [
+              { stage: "第一古董", text: "灵匣 + 水晶剑 0 卷轴合【绝刃】(4,600金，指向技附带 60% 攻击暴击魔伤)", antiques: ["绝刃"] },
+              { stage: "第二古董", text: "【法术棱镜】维持满层炽魂不断档 + 【精灵外衣】或【三叉戟】", antiques: ["法术棱镜", "三叉戟"] },
+              { stage: "终局神装", text: "代达罗斯之殇 / 巫师之刃 + 【极】智力态", antiques: ["极"] }
+            ],
+            keyAugs: "炽魂·最大层数 → 炽魂·攻速与移速 → 慢热·灼烧伤害",
+            tactic: "层数上限拉高后，每层炽魂给余烬之魂 +3% 慢热转化率，普攻暴击直接挂巨额持续灼烧！"
+          }
+        ],
+        augments: [
+          { name: "分裂雷击", cat: "souvenir", rarity: "gold", stage: "开局必锁", values: "1级学神灭斩 & 上限+1；+200伤害并向面前最高血目标再劈 2 道闪电（可同目标三连劈）", matchTags: ["分裂雷击"], why: "对单首领等于 1 发神灭斩变 3 发全额闪电链，伤害直接翻三倍！" },
+          { name: "龙翼", cat: "souvenir", rarity: "gold", stage: "高难逃课 T0", values: "龙破斩+100距离；开启多样施法乘火龙飞向落点，全程无敌离开战场", matchTags: ["龙翼"], why: "26.1% 热门纪念品，让没位移的脆皮法师拥有短 CD 全程无敌帧位移。" },
+          { name: "余烬之魂", cat: "souvenir", rarity: "purple", stage: "双修核心", values: "普攻按本次攻击伤害施加慢热，每层炽魂提供 3% 效果", matchTags: ["余烬之魂"], why: "把高攻速平 A 与被动慢热彻底打通，持续打 Boss 不怕技能真空期。" },
+          { name: "神灭斩 · 伤害 & 额外技能等级", cat: "skill", rarity: "gold", stage: "中期核心", values: "伤害 +150/225/300/375；额外等级 传说 +1", matchTags: ["分裂雷击", "仙灵饰品"], why: "被分裂雷击的三道闪电同步放大，每 +375 面板对单 Boss 实际等于 +1125 基础伤！" },
+          { name: "相邻插槽增幅器", cat: "general", rarity: "gold", stage: "镶嵌神技", values: "正上方和正下方插槽中的强化效果提高 25% / 50% / 75% / 100%", matchTags: [], why: "找一件有垂直三连孔的装备，上下放神灭斩词条、中间塞满级增幅器直接翻倍！" }
+        ],
+        combos: [
+          {
+            name: "「单挑三雷轰顶」分裂雷击贴脸定向三劈",
+            tags: ["分裂雷击", "仙灵饰品", "绝刃", "灵匣"],
+            pieces: ["分裂雷击 (专属)", "绝刃 (灵匣+水晶剑 0卷轴)", "神灭斩·伤害 + 相邻插槽增幅器"],
+            mechanism: "【分裂雷击】说明里藏着关键判定：「附近没有其他目标时可重复命中同一目标」。首领单挑阶段（或小怪清完瞬间），面向 Boss 放神灭斩，0.8 秒内三道满伤神灭斩 +【绝刃】攻击暴击附加魔伤全部灌在同一只首领身上！",
+            pickToApply: ["分裂雷击", "仙灵饰品", "灵匣"]
+          },
+          {
+            name: "「御龙炮塔阵」龙翼无敌穿梭 + 基恩信标自动丢塔",
+            tags: ["龙翼", "基恩信标", "加速护符"],
+            pieces: ["龙翼 (多样施法全程无敌)", "基恩信标 (主池 · 每3次技能投2座炮塔)", "法术棱镜 (-20% CD)"],
+            mechanism: "莉娜三个小技能 CD 极短，带主池【基恩信标】每放 3 次技能就在身边掉 2 座炮塔；危险时切【龙翼】多样施法骑火龙无敌飞过首领头顶，落点放光击阵又刷一对炮塔替你输出。",
+            pickToApply: ["龙翼", "基恩信标", "加速护符"]
+          }
+        ],
+        verifiedBuilds: [
+          {
+            title: "7.42a 难 6+ 高胜率双古董无敌法核模板",
+            author: "社区 99 场难6+ 通关收敛配置",
+            diff: "难度 6+ · 疯魔推荐",
+            stats: "综合分 56.3 (S档) · 总胜局 606 场",
+            gears: ["永恒遗物", "法术棱镜", "原力鞋", "苍洋魔杖", "玲珑心", "阿哈利姆神杖"],
+            souvenirs: ["分裂雷击", "龙翼", "基恩信标"],
+            note: "永恒遗物+法术棱镜成型极快不卡高价卷轴，龙翼无敌位移配苍洋魔杖 3 秒无敌泡泡几乎不可能暴毙。",
+            applyPicks: ["分裂雷击", "龙翼", "仙灵饰品", "加速护符"]
+          }
+        ]
+      }
+    ];
+
+    // ==================== 3. STATE MANAGEMENT ====================
+    const state = {
+      view: "picker",           // 'picker' | 'hero'
+      attrFilter: "all",        // 'all' | 'str' | 'agi' | 'int' | 'free'
+      searchQuery: "",
+      activeHeroId: null,
+      activeTab: "routes",      // 'routes' | 'augments' | 'combos' | 'builds'
+      augCategory: "all",       // 'all' | 'souvenir' | 'skill' | 'general'
+      matcherOpen: true,
+      pickedByHero: {}          // { [heroId]: Set<string> }
+    };
+
+    function getPickedSet(heroId) {
+      if (!state.pickedByHero[heroId]) {
+        state.pickedByHero[heroId] = new Set();
+      }
+      return state.pickedByHero[heroId];
+    }
+
+    function getHero(heroId) {
+      return HEROES_DATA.find(h => h.id === heroId) || null;
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function attrStyle(attr) {
+      if (attr === "str") return { badge: "bg-red-500/15 text-red-300 border-red-500/30", dot: "bg-red-400", ring: "from-red-500/25 to-slate-900" };
+      if (attr === "agi") return { badge: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30", dot: "bg-emerald-400", ring: "from-emerald-500/25 to-slate-900" };
+      return { badge: "bg-blue-500/15 text-blue-300 border-blue-500/30", dot: "bg-blue-400", ring: "from-blue-500/25 to-slate-900" };
+    }
+
+    // ==================== 4. RENDER VIEW 1: HERO PICKER ====================
+    function renderPicker() {
+      const listEl = document.getElementById("hero-list-container");
+      const q = state.searchQuery.trim().toLowerCase();
+
+      // Update filter pills
+      document.querySelectorAll(".attr-pill").forEach(btn => {
+        const active = btn.dataset.attr === state.attrFilter;
+        btn.className = active
+          ? "attr-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-amber-500 text-slate-950 transition"
+          : "attr-pill px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap bg-[#131826] text-slate-300 border border-slate-800 transition";
+      });
+
+      const filtered = HEROES_DATA.filter(h => {
+        if (state.attrFilter === "free" && !h.free) return false;
+        if (["str", "agi", "int"].includes(state.attrFilter) && h.attr !== state.attrFilter) return false;
+        if (!q) return true;
+        const hay = [
+          h.name, h.en, h.role, h.oneLiner,
+          ...h.pickerSouvenirs.map(s => s.label),
+          ...h.routes.map(r => r.name + " " + r.steps.map(st => st.text).join(" "))
+        ].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-6 rounded-2xl bg-[#121724] border border-slate-800/80 text-center space-y-2">
+            <p class="text-sm font-medium text-slate-300">未找到匹配的样板英雄</p>
+            <p class="text-xs text-slate-500">试试搜「军团」「薪火印记」「弩炮」或切换上方属性标签</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(h => {
+        const st = attrStyle(h.attr);
+        const tierCls = h.tier === "S+"
+          ? "bg-amber-500 text-slate-950 font-extrabold"
+          : "bg-purple-500/25 text-purple-200 border border-purple-400/40 font-bold";
+        return `
+          <button type="button" data-open-hero="${h.id}" class="w-full text-left p-3.5 rounded-2xl bg-[#121725] hover:bg-[#161c2d] active:scale-[0.99] border border-slate-800/90 transition flex flex-col gap-2 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${st.ring} border border-slate-700/80 flex flex-col items-center justify-center shrink-0">
+                  <span class="text-sm font-black text-white leading-none">${escapeHtml(h.name.slice(0, 2))}</span>
+                  <span class="text-[9px] text-slate-400 mt-0.5">${escapeHtml(h.attrLabel)}</span>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-base font-bold text-white truncate">${escapeHtml(h.name)}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[10px] leading-none ${tierCls}">${escapeHtml(h.tier)}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[10px] leading-none border ${st.badge}">${escapeHtml(h.unlockText)}</span>
+                  </div>
+                  <div class="text-[11px] text-slate-400 mt-1 truncate">${escapeHtml(h.winStats)}</div>
+                </div>
+              </div>
+              <span class="inline-flex items-center gap-0.5 text-xs font-semibold text-amber-400 shrink-0 mt-1">
+                进入
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </span>
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed line-clamp-2">${escapeHtml(h.oneLiner)}</p>
+
+            <div class="flex items-center justify-between pt-1 border-t border-slate-800/70 text-[11px]">
+              <span class="text-amber-300/90 font-medium truncate">${escapeHtml(h.featuredTag)}</span>
+              <span class="text-slate-500 shrink-0 ml-2">${h.routes.length} 条路线 · ${h.combos.length} 套黑科技</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      refreshIcons();
+    }
+
+    // ==================== 5. RENDER VIEW 2: IMMERSIVE HERO COCKPIT ====================
+    function openHero(heroId, pushHash = true) {
+      const hero = getHero(heroId);
+      if (!hero) return;
+      state.activeHeroId = heroId;
+      state.view = "hero";
+      state.augCategory = "all";
+
+      document.getElementById("view-picker").classList.add("hidden");
+      const heroView = document.getElementById("view-hero");
+      heroView.classList.remove("hidden");
+      heroView.classList.add("flex");
+
+      if (pushHash) {
+        try { history.replaceState(null, "", "#" + heroId); } catch (e) {}
+      }
+      window.scrollTo(0, 0);
+      renderHeroCockpit();
+    }
+
+    function backToPicker() {
+      state.view = "picker";
+      state.activeHeroId = null;
+      const heroView = document.getElementById("view-hero");
+      heroView.classList.add("hidden");
+      heroView.classList.remove("flex");
+      document.getElementById("view-picker").classList.remove("hidden");
+      try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
+      window.scrollTo(0, 0);
+      renderPicker();
+    }
+
+    function countMatches(tags, pickedSet) {
+      if (!tags || pickedSet.size === 0) return 0;
+      let c = 0;
+      tags.forEach(t => { if (pickedSet.has(t)) c++; });
+      return c;
+    }
+
+    function renderHeroCockpit() {
+      const hero = getHero(state.activeHeroId);
+      if (!hero) return;
+      const picked = getPickedSet(hero.id);
+      const st = attrStyle(hero.attr);
+
+      // 1. Header center
+      const tierCls = hero.tier === "S+"
+        ? "bg-amber-500 text-slate-950 font-extrabold"
+        : "bg-purple-500/30 text-purple-200 border border-purple-400/40 font-bold";
+      document.getElementById("hero-header-center").innerHTML = `
+        <span class="w-2 h-2 rounded-full ${st.dot} shrink-0"></span>
+        <span class="text-sm font-bold text-white truncate">${escapeHtml(hero.name)}</span>
+        <span class="px-1.5 py-0.5 rounded text-[10px] leading-none ${tierCls} shrink-0">${escapeHtml(hero.tier)}</span>
+      `;
+
+      // 2. Matcher chips & count
+      const badgeEl = document.getElementById("picked-count-badge");
+      const resetBtn = document.getElementById("btn-reset-picks");
+      if (picked.size > 0) {
+        badgeEl.textContent = String(picked.size);
+        badgeEl.classList.remove("hidden");
+        resetBtn.classList.remove("hidden");
+      } else {
+        badgeEl.classList.add("hidden");
+        resetBtn.classList.add("hidden");
+      }
+
+      const matcherBody = document.getElementById("matcher-body");
+      const chevron = document.getElementById("matcher-chevron");
+      if (state.matcherOpen) {
+        matcherBody.classList.remove("hidden");
+        chevron.style.transform = "rotate(0deg)";
+      } else {
+        matcherBody.classList.add("hidden");
+        chevron.style.transform = "rotate(180deg)";
+      }
+
+      document.getElementById("matcher-souvenirs").innerHTML = hero.pickerSouvenirs.map(s => {
+        const active = picked.has(s.id);
+        const cls = active
+          ? "bg-amber-500 text-slate-950 border-amber-400 font-bold shadow-xs"
+          : (s.exclusive
+              ? "bg-[#171d2e] text-amber-200/90 border-amber-500/30"
+              : "bg-[#151a28] text-slate-300 border-slate-700/80");
+        return `<button type="button" data-pick-chip="${escapeHtml(s.id)}" class="px-2.5 py-1 rounded-lg text-[11px] border transition active:scale-95 ${cls}">${active ? "✓ " : ""}${escapeHtml(s.label)}</button>`;
+      }).join("");
+
+      document.getElementById("matcher-items").innerHTML = hero.pickerItems.map(it => {
+        const active = picked.has(it.id);
+        const cls = active
+          ? "bg-emerald-400 text-slate-950 border-emerald-300 font-bold shadow-xs"
+          : "bg-[#151a28] text-slate-300 border-slate-700/80";
+        return `<button type="button" data-pick-chip="${escapeHtml(it.id)}" class="px-2.5 py-1 rounded-lg text-[11px] border transition active:scale-95 ${cls}">${active ? "✓ " : ""}${escapeHtml(it.label)}</button>`;
+      }).join("");
+
+      // 3. Live Dynamic Advice Box
+      const adviceBox = document.getElementById("live-advice-box");
+      if (picked.size === 0) {
+        adviceBox.classList.add("hidden");
+      } else {
+        let bestRule = null;
+        let bestScore = 0;
+        hero.decisionRules.forEach(rule => {
+          const score = countMatches(rule.when, picked);
+          if (score > bestScore) {
+            bestScore = score;
+            bestRule = rule;
+          }
+        });
+        const pickedArr = Array.from(picked);
+        if (bestRule) {
+          adviceBox.innerHTML = `
+            <div class="flex items-center gap-1.5 font-bold text-amber-300 mb-1">
+              <i data-lucide="compass" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>看牌下菜：${escapeHtml(bestRule.title)}</span>
+            </div>
+            <p class="text-slate-200">${escapeHtml(bestRule.advice)}</p>
+          `;
+        } else {
+          adviceBox.innerHTML = `
+            <div class="font-bold text-amber-300 mb-0.5">已标记：${escapeHtml(pickedArr.join(" + "))}</div>
+            <p class="text-slate-300">下方已为你自动高亮并置顶契合当前手牌的流派路线与强化抓位。</p>
+          `;
+        }
+        adviceBox.classList.remove("hidden");
+      }
+
+      // 4. Bottom Nav Active Styling
+      document.querySelectorAll(".hero-tab-btn").forEach(btn => {
+        const isAct = btn.dataset.tab === state.activeTab;
+        btn.className = isAct
+          ? "hero-tab-btn flex flex-col items-center justify-center gap-0.5 text-amber-400 border-t-2 border-amber-400 bg-amber-500/5"
+          : "hero-tab-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 border-t-2 border-transparent";
+      });
+
+      // 5. Render Active Tab Viewport
+      renderActiveHeroTab(hero, picked);
+      refreshIcons();
+    }
+
+    function renderAntiqueChip(name) {
+      const info = ANTIQUES_DB[name];
+      const costTxt = info ? ` · ${info.cost}金` : "";
+      return `<button type="button" data-antique="${escapeHtml(name)}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35 active:scale-95">
+        <i data-lucide="hammer" class="w-3 h-3"></i>${escapeHtml(name)}${escapeHtml(costTxt)}
+      </button>`;
+    }
+
+    function renderActiveHeroTab(hero, picked) {
+      const vp = document.getElementById("hero-tab-viewport");
+
+      // ---------- TAB 1: ROUTES ----------
+      if (state.activeTab === "routes") {
+        const sortedRoutes = hero.routes.map((r, idx) => ({
+          route: r,
+          idx,
+          score: countMatches(r.matchTags, picked)
+        })).sort((a, b) => b.score - a.score || a.idx - b.idx);
+
+        vp.innerHTML = `
+          <div class="animate-view space-y-3">
+            <div class="flex items-center justify-between text-[11px] text-slate-400 px-0.5">
+              <span>共 ${hero.routes.length} 条成型路线（点古董名可看合成配方）</span>
+              <span class="text-amber-400/90">看牌走最顺的一条</span>
+            </div>
+            ${sortedRoutes.map(({ route, score }) => {
+              const matched = score > 0;
+              return `
+                <article class="p-3.5 rounded-2xl border transition ${matched ? "match-glow border-amber-500/60" : "bg-[#121725] border-slate-800/90"} space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      ${matched ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-slate-950 mb-1">✦ 契合当前手牌 (${score}项)</span>` : ""}
+                      <h2 class="text-sm font-bold text-white leading-snug">${escapeHtml(route.name)}</h2>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800 text-amber-300 border border-slate-700 shrink-0">${escapeHtml(route.badge)}</span>
+                  </div>
+
+                  <div class="p-2.5 rounded-xl bg-[#0c101a] border border-slate-800/80 text-xs">
+                    <span class="text-amber-400 font-semibold">什么时候走这套：</span>
+                    <span class="text-slate-300">${escapeHtml(route.trigger)}</span>
+                  </div>
+
+                  <div class="space-y-2">
+                    ${route.steps.map((st, sIdx) => `
+                      <div class="flex items-start gap-2.5 text-xs">
+                        <span class="px-1.5 py-0.5 rounded bg-slate-800/90 text-[10px] font-semibold text-slate-300 border border-slate-700/70 shrink-0 mt-0.5">${sIdx + 1}. ${escapeHtml(st.stage)}</span>
+                        <div class="flex-1 space-y-1.5">
+                          <p class="text-slate-200 leading-relaxed">${escapeHtml(st.text)}</p>
+                          ${st.antiques && st.antiques.length ? `<div class="flex flex-wrap gap-1.5">${st.antiques.map(renderAntiqueChip).join("")}</div>` : ""}
+                        </div>
+                      </div>
+                    `).join("")}
+                  </div>
+
+                  <div class="pt-2 border-t border-slate-800/80 space-y-1 text-xs">
+                    <div><span class="text-purple-300 font-semibold">核心强化顺位：</span><span class="text-slate-300">${escapeHtml(route.keyAugs)}</span></div>
+                    <div><span class="text-emerald-300 font-semibold">局内操作口诀：</span><span class="text-slate-300">${escapeHtml(route.tactic)}</span></div>
+                  </div>
+                </article>
+              `;
+            }).join("")}
+          </div>
+        `;
+        return;
+      }
+
+      // ---------- TAB 2: AUGMENTS ----------
+      if (state.activeTab === "augments") {
+        const cats = [
+          { id: "all", label: "全部必抓" },
+          { id: "souvenir", label: "核心纪念品" },
+          { id: "skill", label: "技能强化" },
+          { id: "general", label: "通用/镶嵌" }
+        ];
+        const list = hero.augments
+          .filter(a => state.augCategory === "all" || a.cat === state.augCategory)
+          .map((a, idx) => ({ a, idx, score: countMatches(a.matchTags, picked) }))
+          .sort((x, y) => y.score - x.score || x.idx - y.idx);
+
+        const rarityMap = {
+          gold: { cls: "rarity-gold", tag: "传说/T0", tagCls: "bg-amber-500/20 text-amber-300 border-amber-500/40" },
+          purple: { cls: "rarity-purple", tag: "稀有核心", tagCls: "bg-purple-500/20 text-purple-300 border-purple-500/40" },
+          blue: { cls: "rarity-blue", tag: "高性价比", tagCls: "bg-blue-500/20 text-blue-300 border-blue-500/40" },
+          green: { cls: "rarity-green", tag: "平滑实用", tagCls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40" }
+        };
+
+        vp.innerHTML = `
+          <div class="animate-view space-y-3">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              ${cats.map(c => `
+                <button type="button" data-aug-cat="${c.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${state.augCategory === c.id ? "bg-amber-500 text-slate-950" : "bg-[#131826] text-slate-300 border border-slate-800"}">
+                  ${escapeHtml(c.label)}
+                </button>
+              `).join("")}
+            </div>
+
+            <div class="space-y-2.5">
+              ${list.map(({ a, score }) => {
+                const r = rarityMap[a.rarity] || rarityMap.purple;
+                const matched = score > 0;
+                return `
+                  <article class="p-3 rounded-xl border ${r.cls} ${matched ? "match-glow border-amber-500/60" : "bg-[#121725] border-slate-800/90"} space-y-1.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="font-bold text-sm text-white leading-snug">
+                        ${matched ? `<span class="text-amber-400 mr-1">✦</span>` : ""}${escapeHtml(a.name)}
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-slate-300">${escapeHtml(a.stage)}</span>
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border ${r.tagCls}">${r.tag}</span>
+                      </div>
+                    </div>
+                    <div class="text-xs font-medium text-amber-200/95 bg-[#0b0f19] px-2.5 py-1.5 rounded-lg border border-slate-800/80">
+                      实机数值：${escapeHtml(a.values)}
+                    </div>
+                    <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(a.why)}</p>
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // ---------- TAB 3: BLACK-TECH COMBOS ----------
+      if (state.activeTab === "combos") {
+        const sortedCombos = hero.combos.map((c, idx) => ({
+          c, idx, score: countMatches(c.tags, picked)
+        })).sort((a, b) => b.score - a.score || a.idx - b.idx);
+
+        vp.innerHTML = `
+          <div class="animate-view space-y-3">
+            <p class="text-[11px] text-slate-400 px-0.5">
+              源自实战词条结算与跨池纪念品联动的「化学反应」胡牌组合：
+            </p>
+            ${sortedCombos.map(({ c, score }, idx) => {
+              const matched = score > 0;
+              return `
+                <article class="p-3.5 rounded-2xl border ${matched ? "match-glow border-amber-500/60" : "bg-[#121725] border-slate-800/90"} space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      ${matched ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-slate-950 mb-1">✦ 你已有核心组件 (${score}件)</span>` : ""}
+                      <h2 class="text-sm font-bold text-white">${escapeHtml(c.name)}</h2>
+                    </div>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/35 shrink-0">胡牌联动</span>
+                  </div>
+
+                  <div class="flex flex-wrap gap-1.5">
+                    ${c.pieces.map(p => `<span class="px-2 py-1 rounded-lg text-[11px] font-medium bg-[#0c101a] text-amber-200 border border-slate-800">${escapeHtml(p)}</span>`).join("")}
+                  </div>
+
+                  <p class="text-xs text-slate-200 leading-relaxed bg-[#0c101a]/80 p-2.5 rounded-xl border border-slate-800/70">
+                    ${escapeHtml(c.mechanism)}
+                  </p>
+
+                  <button type="button" data-apply-picks="${escapeHtml(c.pickToApply.join(","))}" class="w-full py-2 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-800 text-amber-300 border border-slate-700/80 active:scale-[0.99] transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    代入这套手牌，联动查看合成路线
+                  </button>
+                </article>
+              `;
+            }).join("")}
+          </div>
+        `;
+        return;
+      }
+
+      // ---------- TAB 4: VERIFIED PLAYER BUILDS ----------
+      if (state.activeTab === "builds") {
+        vp.innerHTML = `
+          <div class="animate-view space-y-3">
+            <p class="text-[11px] text-slate-400 px-0.5">
+              来自 <span class="text-slate-300">midwaymadness.org</span> 玩家构筑库与高难通关录像结算（点古董可查配方）：
+            </p>
+            ${hero.verifiedBuilds.map(b => `
+              <article class="p-3.5 rounded-2xl bg-[#121725] border border-slate-800/90 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h2 class="text-sm font-bold text-white">${escapeHtml(b.title)}</h2>
+                    <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(b.author)}</div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-red-500/20 text-red-300 border border-red-500/35 shrink-0">${escapeHtml(b.diff)}</span>
+                </div>
+
+                <div class="px-2.5 py-1.5 rounded-lg bg-[#0b0f18] border border-slate-800 text-[11px] font-medium text-emerald-300">
+                  ${escapeHtml(b.stats)}
+                </div>
+
+                <div>
+                  <div class="text-[10px] text-slate-400 mb-1">终局 6 格装备（深色为常规装，金色可点开看古董配方）</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${b.gears.map(g => ANTIQUES_DB[g]
+                      ? renderAntiqueChip(g)
+                      : `<span class="px-2 py-0.5 rounded-md text-[11px] bg-[#181f30] text-slate-200 border border-slate-700/70">${escapeHtml(g)}</span>`
+                    ).join("")}
+                  </div>
+                </div>
+
+                <div>
+                  <div class="text-[10px] text-slate-400 mb-1">携带纪念品</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${b.souvenirs.map(s => `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-purple-500/15 text-purple-200 border border-purple-500/30">✦ ${escapeHtml(s)}</span>`).join("")}
+                  </div>
+                </div>
+
+                <p class="text-xs text-slate-300 leading-relaxed pt-1 border-t border-slate-800/80">${escapeHtml(b.note)}</p>
+
+                <button type="button" data-apply-picks="${escapeHtml(b.applyPicks.join(","))}" class="w-full py-2 rounded-xl text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35 active:scale-[0.99] transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="git-branch" class="w-3.5 h-3.5"></i>
+                  点亮同款核心牌并跳转到流派路线
+                </button>
+              </article>
+            `).join("")}
+          </div>
+        `;
+      }
+    }
+
+    // ==================== 6. MODALS (Antique Detail / Hero Tips / Full 31 Antiques) ====================
+    function openModal(title, htmlContent) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-content").innerHTML = htmlContent;
+      document.getElementById("modal-backdrop").classList.remove("hidden");
+      refreshIcons();
+    }
+
+    function closeModal() {
+      document.getElementById("modal-backdrop").classList.add("hidden");
+    }
+
+    function showAntiqueModal(name) {
+      const a = ANTIQUES_DB[name];
+      if (!a) return;
+      openModal(`古董配方 · ${name}`, `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#0c101a] border border-slate-800">
+            <div>
+              <div class="text-[11px] text-slate-400">合成总价</div>
+              <div class="text-base font-extrabold text-amber-400">${escapeHtml(a.cost)} 金</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] text-slate-400">卷轴费用</div>
+              <div class="text-sm font-bold text-slate-200">${escapeHtml(a.scroll)}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/35">评级 ${escapeHtml(a.tier)}</span>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[#161c2e] border border-slate-700/70 space-y-1">
+            <div class="text-[11px] font-semibold text-amber-300">合成公式</div>
+            <div class="text-xs font-semibold text-white">${escapeHtml(a.recipe)}</div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[#0c101a] border border-slate-800 space-y-1.5">
+            <div class="text-[11px] font-semibold text-slate-400">基础属性</div>
+            <div class="text-xs text-emerald-300">${escapeHtml(a.stats)}</div>
+            <div class="text-[11px] font-semibold text-slate-400 pt-1">古董主动 / 被动效果</div>
+            <div class="text-xs text-slate-200 leading-relaxed">${escapeHtml(a.effect)}</div>
+          </div>
+        </div>
+      `);
+    }
+
+    function showHeroTipsModal() {
+      const hero = getHero(state.activeHeroId);
+      if (!hero) return;
+      openModal(`${hero.name} · 战前加点与终场锦囊`, `
+        <div class="space-y-3">
+          <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-1">
+            <div class="text-xs font-bold text-amber-300">一句话核心细节</div>
+            <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(hero.playTip)}</p>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[#0c101a] border border-slate-800 space-y-1">
+            <div class="text-xs font-bold text-purple-300">奇异交易所（局外齿轮加点顺序）</div>
+            <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(hero.metaUpgrade)}</p>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[#0c101a] border border-slate-800 space-y-1">
+            <div class="text-xs font-bold text-emerald-300">房间站位 & 终场木偶王避险</div>
+            <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(hero.bossTip)}</p>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[#0c101a] border border-slate-800 space-y-1">
+            <div class="text-xs font-bold text-slate-300">7.42a 实证战绩定位</div>
+            <p class="text-xs text-slate-400">${escapeHtml(hero.winStats)} · 综合评分 ${escapeHtml(hero.score)}</p>
+          </div>
+        </div>
+      `);
+    }
+
+    function showAllAntiquesModal() {
+      const entries = Object.entries(ANTIQUES_DB);
+      openModal(`7.42a 全部 31 件古董合成速查`, `
+        <div class="space-y-2">
+          <p class="text-[11px] text-slate-400">点击任意古董查看完整属性与主动技能（含 25 件终局古董 + 6 件可再升级过渡古董）：</p>
+          ${entries.map(([name, a]) => `
+            <button type="button" data-antique="${escapeHtml(name)}" class="w-full text-left p-2.5 rounded-xl bg-[#0c101a] hover:bg-[#171e30] border border-slate-800 flex items-center justify-between gap-2 active:scale-[0.99]">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-amber-300">${escapeHtml(name)}</span>
+                  <span class="px-1.5 py-0.2 rounded text-[10px] bg-slate-800 text-slate-300">${escapeHtml(a.tier)}</span>
+                </div>
+                <div class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(a.recipe)}</div>
+              </div>
+              <span class="text-xs font-bold text-slate-200 shrink-0">${escapeHtml(a.cost)}金</span>
+            </button>
+          `).join("")}
+        </div>
+      `);
+    }
+
+    // ==================== 7. EVENT DELEGATION & INIT ====================
+    document.addEventListener("DOMContentLoaded", () => {
+      // Search input
+      const searchInput = document.getElementById("hero-search-input");
+      const clearSearchBtn = document.getElementById("btn-clear-search");
+
+      searchInput.addEventListener("input", (e) => {
+        state.searchQuery = e.target.value || "";
+        clearSearchBtn.classList.toggle("hidden", !state.searchQuery);
+        renderPicker();
+      });
+
+      clearSearchBtn.addEventListener("click", () => {
+        state.searchQuery = "";
+        searchInput.value = "";
+        clearSearchBtn.classList.add("hidden");
+        renderPicker();
+      });
+
+      // Attribute filter bar
+      document.getElementById("attr-filter-bar").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-attr]");
+        if (!btn) return;
+        state.attrFilter = btn.dataset.attr;
+        renderPicker();
+      });
+
+      // Hero card click
+      document.getElementById("hero-list-container").addEventListener("click", (e) => {
+        const card = e.target.closest("[data-open-hero]");
+        if (!card) return;
+        openHero(card.dataset.openHero);
+      });
+
+      // Header buttons
+      document.getElementById("btn-back-picker").addEventListener("click", backToPicker);
+      document.getElementById("btn-open-tips").addEventListener("click", showHeroTipsModal);
+      document.getElementById("btn-open-all-antiques").addEventListener("click", showAllAntiquesModal);
+
+      // Matcher toggle & reset
+      document.getElementById("btn-toggle-matcher").addEventListener("click", () => {
+        state.matcherOpen = !state.matcherOpen;
+        renderHeroCockpit();
+      });
+
+      document.getElementById("btn-reset-picks").addEventListener("click", () => {
+        if (!state.activeHeroId) return;
+        getPickedSet(state.activeHeroId).clear();
+        renderHeroCockpit();
+      });
+
+      // Bottom tabs
+      document.getElementById("hero-bottom-nav").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-tab]");
+        if (!btn) return;
+        state.activeTab = btn.dataset.tab;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        renderHeroCockpit();
+      });
+
+      // Delegated clicks inside hero view & modal (chips, antiques, aug category, apply picks)
+      document.body.addEventListener("click", (e) => {
+        const pickChip = e.target.closest("[data-pick-chip]");
+        if (pickChip && state.activeHeroId) {
+          const id = pickChip.dataset.pickChip;
+          const set = getPickedSet(state.activeHeroId);
+          if (set.has(id)) set.delete(id);
+          else set.add(id);
+          renderHeroCockpit();
+          return;
+        }
+
+        const antiqueBtn = e.target.closest("[data-antique]");
+        if (antiqueBtn) {
+          showAntiqueModal(antiqueBtn.dataset.antique);
+          return;
+        }
+
+        const augCatBtn = e.target.closest("[data-aug-cat]");
+        if (augCatBtn) {
+          state.augCategory = augCatBtn.dataset.augCat;
+          renderHeroCockpit();
+          return;
+        }
+
+        const applyBtn = e.target.closest("[data-apply-picks]");
+        if (applyBtn && state.activeHeroId) {
+          const items = (applyBtn.dataset.applyPicks || "").split(",").map(s => s.trim()).filter(Boolean);
+          const set = getPickedSet(state.activeHeroId);
+          set.clear();
+          items.forEach(i => set.add(i));
+          state.matcherOpen = true;
+          state.activeTab = "routes";
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          renderHeroCockpit();
+          return;
+        }
+      });
+
+      // Modal close
+      document.getElementById("btn-close-modal").addEventListener("click", closeModal);
+      document.getElementById("modal-backdrop").addEventListener("click", (e) => {
+        if (e.target.id === "modal-backdrop") closeModal();
+      });
+
+      // Deep-link hash support (#legion_commander or #hero=legion_commander)
+      const rawHash = (window.location.hash || "").replace(/^#/, "").replace(/^hero=/, "");
+      if (rawHash && getHero(rawHash)) {
+        openHero(rawHash, false);
+      } else {
+        renderPicker();
+      }
+    });
+  </script>
+</body>
+</html>
