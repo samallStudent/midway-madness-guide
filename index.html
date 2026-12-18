@@ -296,7 +296,8 @@
           { when: ["散华", "先锋盾"], nextIcons: ["风灵之纹", "恶牛角", "勇气之霎"], cue: "补 225 风灵之纹 0 卷轴秒合 5槽【恶牛角】拿冲刺魔免" },
           { when: ["薪火印记", "全知者头环", "圣化护服"], nextIcons: ["骑士剑", "秘术师铠甲", "强攻"], cue: "堆回血走火炉流，7槽【秘术师铠甲】塞强化增幅放大全孔" },
           { when: ["指挥官号角", "加速护符"], nextIcons: ["法术棱镜", "艾莫克之鞋", "角斗士，集结！"], cue: "1级学大招，7槽【艾莫克之鞋】塞强化增幅+大招减CD&上限" },
-          { when: ["石堂城护手", "吸血鬼獠牙", "统帅的弯刀"], nextIcons: ["骑士剑", "艾莫克之鞋", "极"], cue: "双吸血站撸，骑士剑塞【物品基础属性】翻倍吸血" }
+          { when: ["石堂城护手", "吸血鬼獠牙", "统帅的弯刀"], nextIcons: ["骑士剑", "艾莫克之鞋", "极"], cue: "双吸血站撸，骑士剑塞【物品基础属性】翻倍吸血" },
+          { when: ["青铜军团徽记"], nextIcons: ["恶牛角", "法术棱镜", "压倒性优势"], cue: "走【自动压倒护盾雷暴流】！抓压倒每单位护盾&小怪伤害，冲怪堆每3秒自动炸盾" }
         ],
         routes: [
           {
@@ -353,6 +354,24 @@
               { item: "极", augIcon: "aug_item-stat-bonus", text: "5槽塞【物品基础属性+100%】直拿+150力量面板" }
             ],
             note: "3 名无敌石堂士兵继承 3 倍上限+全部永久攻击，士兵杀怪场内全队拿攻击！"
+          },
+          {
+            id: "lc_r4", name: "青铜徽记自动压倒护盾流", tag: "怪海免控厚盾",
+            matchTags: ["青铜军团徽记", "先锋盾"],
+            leadSouvenir: "青铜军团徽记",
+            chain: ["恶牛角", "法术棱镜", "秘术师铠甲", "朱红长袍", "极"],
+            recipes: ["恶牛角", "法术棱镜", "秘术师铠甲"],
+            skillSockets: [
+              { icon: "压倒性优势", badge: "续航/盾", cls: "sub-surv", label: "压倒·单位/队长护盾" },
+              { icon: "压倒性优势", badge: "伤害/攻", cls: "sub-dmg", label: "压倒·每怪/英雄伤害" },
+              { icon: "压倒性优势", badge: "-CD", cls: "sub-cd", label: "压倒·减CD 20%" },
+              { icon: "压倒性优势", badge: "+等级", cls: "sub-lv", label: "压倒·+2级" }
+            ],
+            itemSockets: [
+              { item: "恶牛角", augIcon: "aug_support-all", text: "5槽塞【强化增幅+35%】集中放大4孔压倒性优势护盾与伤害" },
+              { item: "秘术师铠甲", augIcon: "aug_item-active-bonus", text: "双护盾叠加硬吃高难精英怪海齐射" }
+            ],
+            note: "青铜徽记站怪堆每3秒自动触发压倒刷魔晶盾与攻速（纪念品强化再+15%概率/-20%间隔），手动+自动双压倒无缝套盾。"
           }
         ],
         augments: [
@@ -400,7 +419,8 @@
         decisionRules: [
           { when: ["弹鼓", "加特林核心", "魔力箭袋", "魔龙枪"], nextIcons: ["弩炮", "精灵外衣", "瞄准"], cue: "留 1,800 卷轴合 4槽【弩炮】(+400攻距+击退)，5槽精灵外衣塞强化增幅" },
           { when: ["黯灭", "夜银战刃", "雷神之锤"], nextIcons: ["守卫之眼", "代达罗斯之殇", "撒旦之邪力"], cue: "黯灭升【守卫之眼】石化+25%物理易伤，大炮塞【物品基础属性】暴击翻倍" },
-          { when: ["训练瞄准镜", "基恩镜片"], nextIcons: ["望远镜", "弩炮", "暗杀"], cue: "1级暗杀收队长刷永久敏捷，0卷轴合 5槽【望远镜】全队加射程" }
+          { when: ["训练瞄准镜", "基恩镜片"], nextIcons: ["望远镜", "弩炮", "暗杀"], cue: "1级暗杀收队长刷永久敏捷，0卷轴合 5槽【望远镜】全队加射程" },
+          { when: ["高爆炮弹", "短管枪筒"], nextIcons: ["法术棱镜", "弩炮", "榴霰弹"], cue: "走【榴霰尸爆群晕&散弹爆头流】！死一只怪连环炸晕2秒，短管锥形双倍爆头推开突进" }
         ],
         routes: [
           {
@@ -441,7 +461,7 @@
           },
           {
             id: "snp_r3", name: "训练瞄镜暗杀刷敏流", tag: "30.3%抓取",
-            matchTags: ["训练瞄准镜", "高爆炮弹", "基恩镜片"],
+            matchTags: ["训练瞄准镜", "基恩镜片"],
             leadSouvenir: "训练瞄准镜",
             chain: ["基恩镜片", "望远镜", "弩炮", "法术棱镜", "代达罗斯之殇"],
             recipes: ["基恩镜片", "望远镜", "弩炮"],
@@ -455,6 +475,23 @@
               { item: "望远镜", augIcon: "aug_support-all", text: "0卷轴 5槽塞【强化增幅+35%】放大其余4孔暗杀词条" }
             ],
             note: "每杀 1 个队长永久 +3 敏捷（纪念品强化可再涨）、+50 暗杀伤、-5% 前摇。"
+          },
+          {
+            id: "snp_r4", name: "高爆榴霰尸爆 & 短管散弹控场", tag: "怪海连环群晕",
+            matchTags: ["高爆炮弹", "短管枪筒"],
+            leadSouvenir: "高爆炮弹",
+            chain: ["加速护符", "法术棱镜", "弩炮", "精灵外衣", "雷神之锤"],
+            recipes: ["加速护符", "法术棱镜", "弩炮"],
+            skillSockets: [
+              { icon: "榴霰弹", badge: "-CD", cls: "sub-cd", label: "榴霰·充能恢复-20%" },
+              { icon: "榴霰弹", badge: "伤害/攻", cls: "sub-dmg", label: "榴霰·伤害+40" },
+              { icon: "榴霰弹", badge: "范围/距", cls: "sub-aoe", label: "榴霰·半径+125" },
+              { icon: "爆头", badge: "伤害/攻", cls: "sub-dmg", label: "爆头·伤害+75(配短管)" }
+            ],
+            itemSockets: [
+              { item: "精灵外衣", augIcon: "aug_support-all", text: "5槽塞【强化增幅+35%】放大全套榴霰弹充能与半径词条" }
+            ],
+            note: "高爆炮弹升满纪念品强化后榴霰伤害+50%、尸爆眩晕长达2秒！难5双倍精英冲脸死一只连环炸晕整片怪海。"
           }
         ],
         augments: [
@@ -498,7 +535,8 @@
         decisionRules: [
           { when: ["疯狂面具", "狂怒指环", "加特林核心"], nextIcons: ["复仇者之斧", "代达罗斯之殇", "热血战魂"], cue: "250卷轴合 5槽【复仇者之斧】，自沉默白嫖 +30攻/+100攻速" },
           { when: ["狂怒指环", "无翼太刀", "黯灭"], nextIcons: ["代达罗斯之殇", "撒旦之邪力", "漩涡"], cue: "走 8k 暴击流血路线，大炮塞【物品基础属性】78秒斩阿哈利姆" },
-          { when: ["催眠盐", "加速护符", "散华"], nextIcons: ["艾莫克之鞋", "骑士剑", "法术棱镜"], cue: "7槽【艾莫克之鞋】塞强化增幅+战斗专注减CD，无缝不死大招" }
+          { when: ["催眠盐", "加速护符", "散华"], nextIcons: ["艾莫克之鞋", "骑士剑", "法术棱镜"], cue: "7槽【艾莫克之鞋】塞强化增幅+战斗专注减CD，无缝不死大招" },
+          { when: ["戏法短斧", "狂战士套件"], nextIcons: ["艾莫克之鞋", "骑士剑", "旋风飞斧"], cue: "走【切姿态双飞斧诱捕致盲流】！每1.5~3秒切形态白嫖飞斧100%触发定身致盲" }
         ],
         routes: [
           {
@@ -522,7 +560,7 @@
           },
           {
             id: "tw_r2", name: "催眠盐无限不死战坦", tag: "高容错单排",
-            matchTags: ["催眠盐", "戏法短斧", "散华", "加速护符", "臂甲"],
+            matchTags: ["催眠盐", "散华", "加速护符", "臂甲"],
             leadSouvenir: "催眠盐",
             chain: ["臂甲", "艾莫克之鞋", "骑士剑", "法术棱镜", "代达罗斯之殇"],
             recipes: ["臂甲", "艾莫克之鞋", "骑士剑", "法术棱镜"],
@@ -537,6 +575,23 @@
               { item: "骑士剑", augIcon: "aug_item-stat-bonus", text: "4槽塞【物品基础属性+100%】双吸血与状态抗拉满" }
             ],
             note: "1级学大招且杀怪无限延时，法术棱镜压低真空期硬吃一切秒杀。"
+          },
+          {
+            id: "tw_r3", name: "戏法短斧 · 切姿态双飞斧控制流", tag: "高频诱捕致盲",
+            matchTags: ["戏法短斧", "狂战士套件"],
+            leadSouvenir: "戏法短斧",
+            chain: ["艾莫克之鞋", "骑士剑", "三叉戟", "法术棱镜", "代达罗斯之殇"],
+            recipes: ["艾莫克之鞋", "骑士剑", "三叉戟"],
+            skillSockets: [
+              { icon: "旋风飞斧", badge: "伤害/攻", cls: "sub-dmg", label: "飞斧·伤害+225" },
+              { icon: "旋风飞斧", badge: "-CD", cls: "sub-cd", label: "飞斧·减CD 20%" },
+              { icon: "旋风飞斧", badge: "范围/距", cls: "sub-aoe", label: "飞斧·半径/致盲+3s" },
+              { icon: "旋风飞斧", badge: "+等级", cls: "sub-lv", label: "飞斧·+2级" }
+            ],
+            itemSockets: [
+              { item: "三叉戟", augIcon: "aug_support-all", text: "6槽塞【强化增幅+35%】同时放大飞斧伤害与法系技能增强" }
+            ],
+            note: "戏法短斧强化后冷却仅1.5秒、切远程一刀射3把飞斧；配狂战士套件飞斧100%必触发诱捕定身与致残！"
           }
         ],
         augments: [
@@ -578,7 +633,8 @@
         ],
         decisionRules: [
           { when: ["凝固汽油弹阵", "夜银战刃", "振奋宝石", "魔力箭袋"], nextIcons: ["艾莫克之鞋", "精灵外衣", "弩炮"], cue: "7槽【艾莫克之鞋】起步塞强化增幅，接5槽精灵外衣+4槽弩炮铺火海" },
-          { when: ["火箭炮架", "僚机徽章", "飞行员电台", "加速护符"], nextIcons: ["法术棱镜", "永恒遗物", "望远镜"], cue: "5槽【望远镜】塞强化增幅+弹幕词条，后排种无敌炮塔零承伤" }
+          { when: ["火箭炮架", "僚机徽章", "加速护符"], nextIcons: ["法术棱镜", "永恒遗物", "望远镜"], cue: "5槽【望远镜】塞强化增幅+弹幕词条，后排种无敌炮塔+4架僚机洗地" },
+          { when: ["飞行员电台"], nextIcons: ["法术棱镜", "永恒遗物", "追踪导弹"], cue: "走【电台充能导弹天降轰炸流】！每发导弹命中自动砸大招飞弹，抓满导弹充能与易伤" }
         ],
         routes: [
           {
@@ -601,7 +657,7 @@
           },
           {
             id: "gy_r2", name: "无敌炮塔 & 僚机全屏洗地", tag: "逃课零伤",
-            matchTags: ["僚机徽章", "火箭炮架", "飞行员电台", "加速护符"],
+            matchTags: ["僚机徽章", "火箭炮架", "加速护符"],
             leadSouvenir: "火箭炮架",
             chain: ["仙灵饰品", "法术棱镜", "永恒遗物", "望远镜", "玲珑心"],
             recipes: ["仙灵饰品", "法术棱镜", "永恒遗物", "望远镜"],
@@ -615,7 +671,24 @@
               { item: "望远镜", augIcon: "aug_support-all", text: "0卷轴 5槽塞【强化增幅+35%】放大4孔火箭弹幕词条" },
               { item: "永恒遗物", augIcon: "aug_item-stat-bonus", text: "3槽塞【物品基础属性+100%】双倍技能增强" }
             ],
-            note: "地面种无敌弹幕塔 + 导弹招天降飞弹 + 僚机掠过扫射。"
+            note: "地面种无敌弹幕塔 + 僚机掠过全屏扫射（僚机徽章强化后一次派4架僚机！）。"
+          },
+          {
+            id: "gy_r3", name: "飞行员电台 · 充能导弹天降飞弹", tag: "1级解锁大招联动",
+            matchTags: ["飞行员电台"],
+            leadSouvenir: "飞行员电台",
+            chain: ["仙灵饰品", "永恒遗物", "法术棱镜", "望远镜", "苍洋魔杖"],
+            recipes: ["永恒遗物", "法术棱镜", "望远镜"],
+            skillSockets: [
+              { icon: "追踪导弹", badge: "-CD", cls: "sub-cd", label: "导弹·充能恢复-20%" },
+              { icon: "追踪导弹", badge: "伤害/攻", cls: "sub-dmg", label: "导弹·伤害+395" },
+              { icon: "追踪导弹", badge: "机制/控", cls: "sub-mech", label: "导弹·伤害加深+6%" },
+              { icon: "召唤飞弹", badge: "伤害/攻", cls: "sub-dmg", label: "飞弹·打击次数+4/伤+300" }
+            ],
+            itemSockets: [
+              { item: "望远镜", augIcon: "aug_support-all", text: "0卷轴 5槽塞【强化增幅+35%】超远距离连发追踪导弹引爆天降飞弹" }
+            ],
+            note: "飞行员电台强化后触发的召唤飞弹威力再+40%（达原大招100%威力）！每发短充能导弹都等于白嫖一发满额大招。"
           }
         ],
         augments: [
@@ -655,14 +728,34 @@
           { id: "达贡之神力", short: "红杖" }
         ],
         decisionRules: [
-          { when: ["分裂雷击", "仙灵饰品", "加速护符"], nextIcons: ["永恒遗物", "法术棱镜", "原力鞋"], cue: "永恒遗物塞【物品基础属性】，5槽原力鞋塞【强化增幅】放大神灭斩三词条" },
-          { when: ["余烬之魂", "灵匣"], nextIcons: ["绝刃", "三叉戟", "炽魂"], cue: "0卷轴合 5槽【绝刃】塞强化增幅+炽魂最大层数，平A叠慢热" },
+          { when: ["龙翼", "至耀核心", "基恩信标"], nextIcons: ["法术棱镜", "原力鞋", "光击阵"], cue: "走【御龙无敌穿场·火球炮塔流】！抓龙翼(+500距/+20%光击威力)+双减CD，3秒一飞满地丢塔" },
+          { when: ["分裂雷击"], nextIcons: ["永恒遗物", "法术棱镜", "神灭斩"], cue: "走【三重/五重神灭秒王流】！永恒遗物塞物品基础属性，原力鞋5槽塞强化增幅" },
+          { when: ["余烬之魂", "灵匣"], nextIcons: ["绝刃", "三叉戟", "炽魂"], cue: "走【炽魂平A慢热流】！0卷轴合 5槽【绝刃】塞强化增幅+炽魂最大层数" },
+          { when: ["大魔导师之杖", "仙灵饰品", "加速护符"], nextIcons: ["永恒遗物", "法术棱镜", "原力鞋"], cue: "通用法核底座：850仙灵饰品升永恒遗物，接法术棱镜+5槽原力鞋" },
           { when: ["达贡之神力"], nextIcons: ["魔鬼意志", "法术棱镜", "aug_item-extra-charge"], cue: "魔鬼意志塞【物品额外充能】双发收队长，抢不到尾刀则先做法术棱镜" }
         ],
         routes: [
           {
-            id: "li_r1", name: "分裂雷击三重神灭点杀", tag: "28.5%首选",
-            matchTags: ["分裂雷击", "龙翼", "大魔导师之杖", "仙灵饰品", "加速护符"],
+            id: "li_r0", name: "龙翼无敌穿场 · 火球炮塔流", tag: "26.1%高难逃课",
+            matchTags: ["龙翼", "至耀核心", "基恩信标", "大魔导师之杖", "加速护符"],
+            leadSouvenir: "龙翼",
+            chain: ["仙灵饰品", "法术棱镜", "原力鞋", "永恒遗物", "魔鬼意志"],
+            recipes: ["法术棱镜", "原力鞋", "永恒遗物", "魔鬼意志"],
+            skillSockets: [
+              { icon: "龙破斩", badge: "-CD", cls: "sub-cd", label: "龙破斩·减CD 20%" },
+              { icon: "光击阵", badge: "-CD", cls: "sub-cd", label: "光击阵·减CD 20%" },
+              { icon: "光击阵", badge: "伤害/攻", cls: "sub-dmg", label: "光击阵·伤害+125" },
+              { icon: "慢热", badge: "伤害/攻", cls: "sub-dmg", label: "慢热·灼烧+6%" }
+            ],
+            itemSockets: [
+              { item: "原力鞋", augIcon: "aug_support-all", text: "0卷轴 5槽塞【强化增幅+35%】把龙破斩/光击阵压到2~3秒一轮" },
+              { item: "魔鬼意志", augIcon: "aug_item-extra-charge", text: "没出分裂雷击时补红杖升魔鬼意志，嵌【额外充能】双发补足首领单点" }
+            ],
+            note: "【龙翼·施法距离】强化不仅+500飞龙距离，还自带+20%光击阵威力！配主池【基恩信标】(每3次技能掉2~4座导弹塔)或【至耀核心】(光击爆8火球)，全程半数时间在天上无敌穿场洗地。"
+          },
+          {
+            id: "li_r1", name: "分裂雷击三重神灭点杀", tag: "28.5%秒王",
+            matchTags: ["分裂雷击", "仙灵饰品"],
             leadSouvenir: "分裂雷击",
             chain: ["仙灵饰品", "永恒遗物", "法术棱镜", "原力鞋", "苍洋魔杖"],
             recipes: ["仙灵饰品", "永恒遗物", "法术棱镜", "原力鞋", "苍洋魔杖"],
@@ -738,10 +831,14 @@
     function esc(s) {
       return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
-    function countMatches(tags, set) {
+    function countMatches(tags, set, heroSouvs = null) {
       if (!tags || !set || set.size === 0) return 0;
       let n = 0;
-      tags.forEach(t => { if (set.has(t)) n++; });
+      tags.forEach(t => {
+        if (set.has(t)) {
+          n += (heroSouvs && heroSouvs.has(t)) ? 3 : 1;
+        }
+      });
       return n;
     }
     function slotsOfItem(name) {
@@ -946,9 +1043,10 @@
       if (picked.size === 0) {
         adviceBox.classList.add("hidden");
       } else {
+        const souvIdSet = new Set(hero.pickerSouvenirs.map(x => x.id));
         let best = null, bestScore = 0;
         hero.decisionRules.forEach(r => {
-          const sc = countMatches(r.when, picked);
+          const sc = countMatches(r.when, picked, souvIdSet);
           if (sc > bestScore) { bestScore = sc; best = r; }
         });
         if (best) {
@@ -1001,7 +1099,7 @@
       // ==================== TAB 1: ROUTES (WITH GRANULAR SKILL SUB-AUGS & ITEM SOCKET PLAN) ====================
       if (state.activeTab === "routes") {
         const sorted = hero.routes.map((r, idx) => ({
-          r, idx, score: countMatches(r.matchTags, picked)
+          r, idx, score: countMatches(r.matchTags, picked, new Set(hero.pickerSouvenirs.map(x => x.id))), matchCount: countMatches(r.matchTags, picked)
         })).sort((a, b) => b.score - a.score || a.idx - b.idx);
 
         vp.innerHTML = `
@@ -1014,7 +1112,7 @@
                   <div data-toggle-expand="${r.id}" class="p-2.5 cursor-pointer active:bg-[#1a1e26]">
                     <div class="flex items-center justify-between gap-2 mb-2">
                       <div class="flex items-center gap-1.5 min-w-0">
-                        ${matched ? `<span class="px-1.5 py-0.5 rounded-[3px] text-[10px] font-black bg-white text-black shrink-0">契合 ${score}</span>` : ""}
+                        ${matched ? `<span class="px-1.5 py-0.5 rounded-[3px] text-[10px] font-black bg-white text-black shrink-0">契合 ${matchCount}</span>` : ""}
                         <h2 class="text-xs font-extrabold text-white truncate">${esc(r.name)}</h2>
                       </div>
                       <div class="flex items-center gap-1.5 shrink-0">
